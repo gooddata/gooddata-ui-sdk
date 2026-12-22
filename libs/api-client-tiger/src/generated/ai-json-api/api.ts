@@ -1198,6 +1198,7 @@ export interface AiConversationItemResponse {
     'skillsInUse'?: Array<AiSkillRef> | null;
     'stepId'?: string | null;
     'taskId'?: string | null;
+    'traceId'?: string | null;
     'trigger'?: AiConversationItemResponseTriggerEnum | null;
 }
 
@@ -2331,6 +2332,10 @@ export interface AiExplorerConversationPage {
      */
     'explorerEnabled': boolean;
     /**
+     * Workspaces that do not share their conversations with organization admins, by `shareConversationsWithOrgAdmins`. Their conversations are left out of every explorer route.
+     */
+    'hiddenWorkspaceIds': Array<string>;
+    /**
      * One page of conversations, in the requested order.
      */
     'items': Array<AiExplorerConversation>;
@@ -2355,11 +2360,11 @@ export type AiExplorerFeedback = typeof AiExplorerFeedback[keyof typeof AiExplor
 export interface AiExplorerMetric {
     'previous': number | null;
     /**
-     * One value per day of the requested period.
+     * One value per day of the counted period. Each day follows the same retention rule as `value`.
      */
     'series': Array<AiSeriesPoint>;
     /**
-     * Value over the requested period.
+     * Value over the counted period. A workspace can keep fewer days than the longest retention of the selected workspaces. It adds only the days it keeps.
      */
     'value': number;
 }
@@ -2374,9 +2379,17 @@ export interface AiExplorerSummary {
      */
     'activeUsers': AiExplorerMetric;
     /**
-     * Users whose first kept conversation started in the period.
+     * Users whose first kept conversation matching the filters started in the period. With `search`, a user is new when their first match is in the period. A match is a turn or a conversation title.
      */
     'newUsers': AiExplorerMetric;
+    /**
+     * Start of the counted period. It is `updatedFrom`, moved up to the oldest time retention still keeps. With `workspaceId`, that is the longest retention of those workspaces. Without it, the longest retention of the organization.
+     */
+    'periodFrom': string;
+    /**
+     * End of the counted period, exclusive.
+     */
+    'periodTo': string;
 }
 
 export interface AiExplorerTags {
@@ -12559,7 +12572,7 @@ export async function ObservabilityAiAxiosParamCreator_GetObservabilityOverview(
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
+ * Returns the details of any user\'s conversation in a workspace that shares its conversations with organization admins, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
  * @summary (EXPERIMENTAL) Get a conversation\'s details
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12607,19 +12620,19 @@ export async function ObservabilityAiAxiosParamCreator_GetOrganizationConversati
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+ * Active conversations, active users and new users over the period. Each metric has the previous period of the same length and one value per day. Days follow the organization\'s time zone setting. Every filter narrows the counts the way it narrows the list. A conversation is active in a period when one of its turns started in it. With `search`, its title or a turn started in that period must match. The list places a conversation in the period of its last update, so a period that has ended can differ. A user is new on the day their first matching conversation started. With `search`, a user is new on the day of their first match. That is their first matching turn, or the start of a conversation whose title matches.
  * @summary (EXPERIMENTAL) Summarize conversation activity
- * @param {string} [updatedFrom] 
- * @param {string} [updatedTo] 
- * @param {Array<string>} [workspaceId] 
- * @param {Array<string>} [agentId] 
- * @param {Array<string>} [userId] 
- * @param {AiExplorerFeedback} [feedback] 
- * @param {Array<string>} [startedOn] 
- * @param {Array<string>} [tag] 
- * @param {Array<string>} [skill] 
- * @param {Array<AiExplorerConversationMode>} [mode] 
- * @param {string} [search] 
+ * @param {string} [updatedFrom] Start of the period. Default: 30 days before &#x60;updatedTo&#x60;. The server reads a time without an offset in the organization\&#39;s time zone.
+ * @param {string} [updatedTo] End of the period, exclusive. Default: the current time.
+ * @param {Array<string>} [workspaceId] Any of these workspaces.
+ * @param {Array<string>} [agentId] Any question went to any of these agents.
+ * @param {Array<string>} [userId] Any of these owners.
+ * @param {AiExplorerFeedback} [feedback] POSITIVE or NEGATIVE on any answer, or NONE on every answer.
+ * @param {Array<string>} [startedOn] Started on any of these: &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
+ * @param {Array<string>} [tag] Any of these tags.
+ * @param {Array<string>} [skill] Any answer used any of these skills, by name.
+ * @param {Array<AiExplorerConversationMode>} [mode] Filter by one or more modes. Default: USER and A2A. The default excludes evaluation runs.
+ * @param {string} [search] Counts a conversation in a period when its title or a turn started in that period matches. A user is new in the period of their first match.
  * @param {*} [options] Override http request option.
  * @param {Configuration} [configuration] Optional configuration.
  * @throws {RequiredError}
@@ -12710,7 +12723,7 @@ export async function ObservabilityAiAxiosParamCreator_GetOrganizationConversati
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
+ * Returns the items of any user\'s recorded conversation in a sharing workspace, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
  * @summary (EXPERIMENTAL) List a conversation\'s items
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12758,7 +12771,7 @@ export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversat
 
 // ObservabilityAi FP - ObservabilityAiAxiosParamCreator
 /**
- * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
+ * The interaction steps of any user\'s recorded conversation in a sharing workspace, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
  * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
  * @param {string} conversationId 
  * @param {*} [options] Override http request option.
@@ -12818,7 +12831,7 @@ export async function ObservabilityAiAxiosParamCreator_ListOrganizationConversat
  * @param {Array<string>} [tag] Any of these tags.
  * @param {Array<string>} [skill] Any answer used any of these skills, by name.
  * @param {Array<AiExplorerConversationMode>} [mode] Any of these modes; USER and A2A if omitted, so evaluation runs are hidden.
- * @param {string} [search] Words that must all appear in a title or in one turn.
+ * @param {string} [search] Web-search syntax, matched against a title or one turn. Every word must appear, &#x60;or&#x60; between words accepts either one, and &#x60;-word&#x60; drops a title or turn that holds the word; it does not exclude the whole conversation. A search with only excluded words matches nothing.
  * @param {'lastUpdatedAt' | '-lastUpdatedAt' | 'name' | '-name' | 'messages' | '-messages' | 'tokens' | '-tokens'} [sort] A leading &#x60;-&#x60; sorts in descending order.
  * @param {number} [size] Conversations per page.
  * @param {string} [pageToken] &#x60;nextPageToken&#x60; from the previous page; valid only with the same &#x60;sort&#x60;.
@@ -13033,7 +13046,7 @@ export async function ObservabilityAi_GetObservabilityOverview(
 
 // ObservabilityAi Api FP
 /**
- * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
+ * Returns the details of any user\'s conversation in a workspace that shares its conversations with organization admins, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
  * @summary (EXPERIMENTAL) Get a conversation\'s details
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13059,7 +13072,7 @@ export async function ObservabilityAi_GetOrganizationConversation(
 
 // ObservabilityAi Api FP
 /**
- * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+ * Active conversations, active users and new users over the period. Each metric has the previous period of the same length and one value per day. Days follow the organization\'s time zone setting. Every filter narrows the counts the way it narrows the list. A conversation is active in a period when one of its turns started in it. With `search`, its title or a turn started in that period must match. The list places a conversation in the period of its last update, so a period that has ended can differ. A user is new on the day their first matching conversation started. With `search`, a user is new on the day of their first match. That is their first matching turn, or the start of a conversation whose title matches.
  * @summary (EXPERIMENTAL) Summarize conversation activity
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13085,7 +13098,7 @@ export async function ObservabilityAi_GetOrganizationConversationSummary(
 
 // ObservabilityAi Api FP
 /**
- * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
+ * Returns the items of any user\'s recorded conversation in a sharing workspace, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
  * @summary (EXPERIMENTAL) List a conversation\'s items
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13111,7 +13124,7 @@ export async function ObservabilityAi_ListOrganizationConversationItems(
 
 // ObservabilityAi Api FP
 /**
- * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
+ * The interaction steps of any user\'s recorded conversation in a sharing workspace, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
  * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
  * @param {AxiosInstance} axios Axios instance.
  * @param {string} basePath Base path.
@@ -13213,7 +13226,7 @@ export interface ObservabilityAiInterface {
     getObservabilityOverview(options?: AxiosRequestConfig): AxiosPromise<AiObservabilityOverviewResponse>;
 
     /**
-     * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
+     * Returns the details of any user\'s conversation in a workspace that shares its conversations with organization admins, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
      * @summary (EXPERIMENTAL) Get a conversation\'s details
      * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13223,7 +13236,7 @@ export interface ObservabilityAiInterface {
     getOrganizationConversation(requestParameters: ObservabilityAiGetOrganizationConversationRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerConversationDetail>;
 
     /**
-     * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+     * Active conversations, active users and new users over the period. Each metric has the previous period of the same length and one value per day. Days follow the organization\'s time zone setting. Every filter narrows the counts the way it narrows the list. A conversation is active in a period when one of its turns started in it. With `search`, its title or a turn started in that period must match. The list places a conversation in the period of its last update, so a period that has ended can differ. A user is new on the day their first matching conversation started. With `search`, a user is new on the day of their first match. That is their first matching turn, or the start of a conversation whose title matches.
      * @summary (EXPERIMENTAL) Summarize conversation activity
      * @param {ObservabilityAiGetOrganizationConversationSummaryRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13233,7 +13246,7 @@ export interface ObservabilityAiInterface {
     getOrganizationConversationSummary(requestParameters: ObservabilityAiGetOrganizationConversationSummaryRequest, options?: AxiosRequestConfig): AxiosPromise<AiExplorerSummary>;
 
     /**
-     * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
+     * Returns the items of any user\'s recorded conversation in a sharing workspace, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
      * @summary (EXPERIMENTAL) List a conversation\'s items
      * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13243,7 +13256,7 @@ export interface ObservabilityAiInterface {
     listOrganizationConversationItems(requestParameters: ObservabilityAiListOrganizationConversationItemsRequest, options?: AxiosRequestConfig): AxiosPromise<AiConversationItemListResponse>;
 
     /**
-     * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
+     * The interaction steps of any user\'s recorded conversation in a sharing workspace, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
      * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
      * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13316,77 +13329,77 @@ export interface ObservabilityAiGetOrganizationConversationRequest {
  */
 export interface ObservabilityAiGetOrganizationConversationSummaryRequest {
     /**
-     * 
+     * Start of the period. Default: 30 days before &#x60;updatedTo&#x60;. The server reads a time without an offset in the organization\&#39;s time zone.
      * @type {string}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly updatedFrom?: string
 
     /**
-     * 
+     * End of the period, exclusive. Default: the current time.
      * @type {string}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly updatedTo?: string
 
     /**
-     * 
+     * Any of these workspaces.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly workspaceId?: Array<string>
 
     /**
-     * 
+     * Any question went to any of these agents.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly agentId?: Array<string>
 
     /**
-     * 
+     * Any of these owners.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly userId?: Array<string>
 
     /**
-     * 
+     * POSITIVE or NEGATIVE on any answer, or NONE on every answer.
      * @type {AiExplorerFeedback}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly feedback?: AiExplorerFeedback
 
     /**
-     * 
+     * Started on any of these: &#x60;dashboard:&lt;id&gt;&#x60; or &#x60;document:&lt;id&gt;&#x60;.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly startedOn?: Array<string>
 
     /**
-     * 
+     * Any of these tags.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly tag?: Array<string>
 
     /**
-     * 
+     * Any answer used any of these skills, by name.
      * @type {Array<string>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly skill?: Array<string>
 
     /**
-     * 
+     * Filter by one or more modes. Default: USER and A2A. The default excludes evaluation runs.
      * @type {Array<AiExplorerConversationMode>}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
     readonly mode?: Array<AiExplorerConversationMode>
 
     /**
-     * 
+     * Counts a conversation in a period when its title or a turn started in that period matches. A user is new in the period of their first match.
      * @type {string}
      * @memberof ObservabilityAiGetOrganizationConversationSummary
      */
@@ -13498,7 +13511,7 @@ export interface ObservabilityAiListOrganizationConversationsRequest {
     readonly mode?: Array<AiExplorerConversationMode>
 
     /**
-     * Words that must all appear in a title or in one turn.
+     * Web-search syntax, matched against a title or one turn. Every word must appear, &#x60;or&#x60; between words accepts either one, and &#x60;-word&#x60; drops a title or turn that holds the word; it does not exclude the whole conversation. A search with only excluded words matches nothing.
      * @type {string}
      * @memberof ObservabilityAiListOrganizationConversations
      */
@@ -13585,7 +13598,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * Returns the details of any user\'s conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
+     * Returns the details of any user\'s conversation in a workspace that shares its conversations with organization admins, including one its user deleted, until retention removes it. A field without data is null, or an empty list.
      * @summary (EXPERIMENTAL) Get a conversation\'s details
      * @param {ObservabilityAiGetOrganizationConversationRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13597,7 +13610,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.
+     * Active conversations, active users and new users over the period. Each metric has the previous period of the same length and one value per day. Days follow the organization\'s time zone setting. Every filter narrows the counts the way it narrows the list. A conversation is active in a period when one of its turns started in it. With `search`, its title or a turn started in that period must match. The list places a conversation in the period of its last update, so a period that has ended can differ. A user is new on the day their first matching conversation started. With `search`, a user is new on the day of their first match. That is their first matching turn, or the start of a conversation whose title matches.
      * @summary (EXPERIMENTAL) Summarize conversation activity
      * @param {ObservabilityAiGetOrganizationConversationSummaryRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13609,7 +13622,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * Returns the items of any user\'s recorded conversation, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
+     * Returns the items of any user\'s recorded conversation in a sharing workspace, read only. They have the shape the user\'s own conversation returns. The response includes a conversation its user deleted. Each read of another user\'s conversation is recorded in the audit log as AI_CONVERSATION_READ.
      * @summary (EXPERIMENTAL) List a conversation\'s items
      * @param {ObservabilityAiListOrganizationConversationItemsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.
@@ -13621,7 +13634,7 @@ export class ObservabilityAi extends BaseAPI implements ObservabilityAiInterface
     }
 
     /**
-     * The interaction steps of any user\'s recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
+     * The interaction steps of any user\'s recorded conversation in a sharing workspace, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.
      * @summary (EXPERIMENTAL) List a conversation\'s reasoning steps
      * @param {ObservabilityAiListOrganizationConversationStepsRequest} requestParameters Request parameters.
      * @param {*} [options] Override http request option.

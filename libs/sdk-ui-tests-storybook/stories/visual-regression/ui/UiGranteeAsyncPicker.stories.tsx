@@ -16,15 +16,15 @@ import {
 import { type IStoryParameters, State } from "../../_infra/backstopScenario.js";
 import { wrapWithTheme } from "../themeWrapper.js";
 
-import { loadOptions } from "./_helpers/granteeTestData.js";
+import { loadPage } from "./_helpers/granteeTestData.js";
 
 type Picked = IUiGranteeAsyncOption & { permissionLevel: PermissionMenuLevel };
 
 function Example({ initialPicked = [] as Picked[] }) {
     const [picked, setPicked] = useState<Picked[]>(initialPicked);
-    const handleSelect = useCallback((option: IUiGranteeAsyncOption) => {
-        action("select")(option);
-        setPicked((prev) => [...prev, { ...option, permissionLevel: "VIEW" }]);
+    const handleAdd = useCallback((options: IUiGranteeAsyncOption[]) => {
+        action("add")(options);
+        setPicked((prev) => [...prev, ...options.map((o) => ({ ...o, permissionLevel: "VIEW" as const }))]);
     }, []);
     const handlePermissionChange = useCallback((grantee: Picked, next: PermissionMenuLevel) => {
         action("permission change")(grantee, next);
@@ -42,9 +42,9 @@ function Example({ initialPicked = [] as Picked[] }) {
                 style={{ width: 500, padding: 24, background: "rgba(20,56,93,0.04)" }}
             >
                 <UiGranteeAsyncPicker
-                    loadOptions={loadOptions}
+                    loadPage={loadPage}
                     selectedGrantees={picked}
-                    onSelect={handleSelect}
+                    onAdd={handleAdd}
                     onPermissionChange={handlePermissionChange}
                     onRemove={handleRemove}
                 />

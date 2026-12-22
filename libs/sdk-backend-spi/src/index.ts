@@ -271,6 +271,7 @@ export type {
     IOrganizationConversationsListOptions,
     IOrganizationConversationsMetric,
     IOrganizationConversationsPage,
+    IOrganizationConversationsSeriesPoint,
     IOrganizationConversationsService,
     IOrganizationConversationsSummary,
     OrganizationConversationsFeedback,
@@ -486,6 +487,8 @@ export type {
 
 export type { IWorkspaceAccessControlService } from "./workspace/accessControl/index.js";
 export type {
+    IAvailableAssigneesPage,
+    IAvailableAssigneesQueryOptions,
     IObjectPermissionsObject,
     IWorkspaceObjectPermissionsService,
 } from "./workspace/objectPermissions/index.js";

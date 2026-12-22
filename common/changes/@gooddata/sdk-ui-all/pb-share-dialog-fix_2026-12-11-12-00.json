@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-spi: getAvailableAssignees now takes mandatory options argument (type, search, page) and returns one page of users or of user groups, searched on the backend, instead of every candidate.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

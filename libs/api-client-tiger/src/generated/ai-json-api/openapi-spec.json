@@ -1020,7 +1020,7 @@
                         }
                     },
                     "429": {
-                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit of the organization is reached, or the user reached the AI rate limit of the workspace (`aiRateLimit`)."
                     },
                     "502": {
                         "description": "`VISUALIZATIONS_FAILED`: no requested visualization could be executed. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution. `EMPTY_ANSWER`: the LLM returned no text. Any other upstream LLM failure carries the name of the error class as `code`.",
@@ -2360,7 +2360,7 @@
                         }
                     },
                     "429": {
-                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit of the organization is reached, or the user reached the AI rate limit of the workspace (`aiRateLimit`)."
                     },
                     "502": {
                         "description": "`VISUALIZATIONS_FAILED`: no requested visualization could be executed. It answers when every requested visualization was excluded, and the body also lists `visualizationsExcluded`. A missing visualization wins over a rejected request, a rejected request over a timeout, and a timeout over a failed execution. `EMPTY_ANSWER`: the LLM returned no text. Any other upstream LLM failure carries the name of the error class as `code`.",
@@ -2654,7 +2654,7 @@
                         }
                     },
                     "429": {
-                        "description": "`LIMIT_EXCEEDED`: the AI query limit is reached."
+                        "description": "`LIMIT_EXCEEDED`: the AI query limit of the organization is reached, or the user reached the AI rate limit of the workspace (`aiRateLimit`)."
                     },
                     "502": {
                         "description": "`VISUALIZATIONS_FAILED`: a visualization failed to execute for a reason other than the request. `EMPTY_ANSWER`: the LLM returned no text. When the upstream LLM provider failed, `code` is the name of the error class.",
@@ -2845,7 +2845,7 @@
                             "type": "array",
                             "items": {
                                 "type": "string",
-                                "pattern": "^(dashboard|document):[^\\x00]+$"
+                                "pattern": "^(dashboard|document):[^\\x00]{1,255}$"
                             },
                             "description": "Started on any of these: `dashboard:<id>` or `document:<id>`.",
                             "title": "Startedon"
@@ -2905,16 +2905,18 @@
                         "schema": {
                             "anyOf": [
                                 {
-                                    "type": "string"
+                                    "type": "string",
+                                    "maxLength": 1000,
+                                    "pattern": "^[^\\x00]*$"
                                 },
                                 {
                                     "type": "null"
                                 }
                             ],
-                            "description": "Words that must all appear in a title or in one turn.",
+                            "description": "Web-search syntax, matched against a title or one turn. Every word must appear, `or` between words accepts either one, and `-word` drops a title or turn that holds the word; it does not exclude the whole conversation. A search with only excluded words matches nothing.",
                             "title": "Search"
                         },
-                        "description": "Words that must all appear in a title or in one turn."
+                        "description": "Web-search syntax, matched against a title or one turn. Every word must appear, `or` between words accepts either one, and `-word` drops a title or turn that holds the word; it does not exclude the whole conversation. A search with only excluded words matches nothing."
                     },
                     {
                         "name": "sort",
@@ -3025,7 +3027,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) Summarize conversation activity",
-                "description": "Active conversations, active users and new users over the period the filters select, with the previous period of the same length and one value per day.",
+                "description": "Active conversations, active users and new users over the period. Each metric has the previous period of the same length and one value per day. Days follow the organization's time zone setting. Every filter narrows the counts the way it narrows the list. A conversation is active in a period when one of its turns started in it. With `search`, its title or a turn started in that period must match. The list places a conversation in the period of its last update, so a period that has ended can differ. A user is new on the day their first matching conversation started. With `search`, a user is new on the day of their first match. That is their first matching turn, or the start of a conversation whose title matches.",
                 "operationId": "getOrganizationConversationSummary",
                 "parameters": [
                     {
@@ -3042,8 +3044,10 @@
                                     "type": "null"
                                 }
                             ],
+                            "description": "Start of the period. Default: 30 days before `updatedTo`. The server reads a time without an offset in the organization's time zone.",
                             "title": "Updatedfrom"
-                        }
+                        },
+                        "description": "Start of the period. Default: 30 days before `updatedTo`. The server reads a time without an offset in the organization's time zone."
                     },
                     {
                         "name": "updatedTo",
@@ -3059,8 +3063,10 @@
                                     "type": "null"
                                 }
                             ],
+                            "description": "End of the period, exclusive. Default: the current time.",
                             "title": "Updatedto"
-                        }
+                        },
+                        "description": "End of the period, exclusive. Default: the current time."
                     },
                     {
                         "name": "workspaceId",
@@ -3069,10 +3075,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
+                            "description": "Any of these workspaces.",
                             "title": "Workspaceid"
-                        }
+                        },
+                        "description": "Any of these workspaces."
                     },
                     {
                         "name": "agentId",
@@ -3081,10 +3090,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
+                            "description": "Any question went to any of these agents.",
                             "title": "Agentid"
-                        }
+                        },
+                        "description": "Any question went to any of these agents."
                     },
                     {
                         "name": "userId",
@@ -3093,10 +3105,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
+                            "description": "Any of these owners.",
                             "title": "Userid"
-                        }
+                        },
+                        "description": "Any of these owners."
                     },
                     {
                         "name": "feedback",
@@ -3111,8 +3126,10 @@
                                     "type": "null"
                                 }
                             ],
+                            "description": "POSITIVE or NEGATIVE on any answer, or NONE on every answer.",
                             "title": "Feedback"
-                        }
+                        },
+                        "description": "POSITIVE or NEGATIVE on any answer, or NONE on every answer."
                     },
                     {
                         "name": "startedOn",
@@ -3121,10 +3138,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^(dashboard|document):[^\\x00]{1,255}$"
                             },
+                            "description": "Started on any of these: `dashboard:<id>` or `document:<id>`.",
                             "title": "Startedon"
-                        }
+                        },
+                        "description": "Started on any of these: `dashboard:<id>` or `document:<id>`."
                     },
                     {
                         "name": "tag",
@@ -3138,8 +3158,10 @@
                                 "maxLength": 100,
                                 "pattern": "^[^\\x00]*$"
                             },
+                            "description": "Any of these tags.",
                             "title": "Tag"
-                        }
+                        },
+                        "description": "Any of these tags."
                     },
                     {
                         "name": "skill",
@@ -3148,10 +3170,13 @@
                         "schema": {
                             "type": "array",
                             "items": {
-                                "type": "string"
+                                "type": "string",
+                                "pattern": "^[^\\x00]+$"
                             },
+                            "description": "Any answer used any of these skills, by name.",
                             "title": "Skill"
-                        }
+                        },
+                        "description": "Any answer used any of these skills, by name."
                     },
                     {
                         "name": "mode",
@@ -3162,8 +3187,10 @@
                             "items": {
                                 "$ref": "#/components/schemas/ExplorerConversationMode"
                             },
+                            "description": "Filter by one or more modes. Default: USER and A2A. The default excludes evaluation runs.",
                             "title": "Mode"
-                        }
+                        },
+                        "description": "Filter by one or more modes. Default: USER and A2A. The default excludes evaluation runs."
                     },
                     {
                         "name": "search",
@@ -3172,14 +3199,18 @@
                         "schema": {
                             "anyOf": [
                                 {
-                                    "type": "string"
+                                    "type": "string",
+                                    "maxLength": 1000,
+                                    "pattern": "^[^\\x00]*$"
                                 },
                                 {
                                     "type": "null"
                                 }
                             ],
+                            "description": "Counts a conversation in a period when its title or a turn started in that period matches. A user is new in the period of their first match.",
                             "title": "Search"
-                        }
+                        },
+                        "description": "Counts a conversation in a period when its title or a turn started in that period matches. A user is new in the period of their first match."
                     }
                 ],
                 "responses": {
@@ -3192,6 +3223,9 @@
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "The period is empty or reversed, or its counted part is longer than 366 days."
                     },
                     "403": {
                         "description": "The organization's conversationExplorer setting is off."
@@ -3218,7 +3252,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) Get a conversation's details",
-                "description": "Returns the details of any user's conversation, including one its user deleted, until retention removes it. A field without data is null, or an empty list.",
+                "description": "Returns the details of any user's conversation in a workspace that shares its conversations with organization admins, including one its user deleted, until retention removes it. A field without data is null, or an empty list.",
                 "operationId": "getOrganizationConversation",
                 "parameters": [
                     {
@@ -3267,7 +3301,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) List a conversation's items",
-                "description": "Returns the items of any user's recorded conversation, read only. They have the shape the user's own conversation returns. The response includes a conversation its user deleted. Each read of another user's conversation is recorded in the audit log as AI_CONVERSATION_READ.",
+                "description": "Returns the items of any user's recorded conversation in a sharing workspace, read only. They have the shape the user's own conversation returns. The response includes a conversation its user deleted. Each read of another user's conversation is recorded in the audit log as AI_CONVERSATION_READ.",
                 "operationId": "listOrganizationConversationItems",
                 "parameters": [
                     {
@@ -3316,7 +3350,7 @@
                     "Observability"
                 ],
                 "summary": "(EXPERIMENTAL) List a conversation's reasoning steps",
-                "description": "The interaction steps of any user's recorded conversation, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.",
+                "description": "The interaction steps of any user's recorded conversation in a sharing workspace, read only. The response includes a conversation its user deleted. Steps exist only for turns recorded while enableGenAiInteractionIntelligence was on. Other turns have no steps. A conversation with no such turn returns an empty list.",
                 "operationId": "listOrganizationConversationSteps",
                 "parameters": [
                     {
@@ -7562,6 +7596,18 @@
                         "title": "Taskid",
                         "description": "Task identifier grouping related work items."
                     },
+                    "traceId": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Traceid",
+                        "description": "ID of the trace saved for the turn that produced this item. A turn sent over the HTTP stream streamed the same ID in response_started. The endpoints that list conversation items set it on non-user items. Null on user items, on the live stream and on turns without a saved trace."
+                    },
                     "trigger": {
                         "anyOf": [
                             {
@@ -11285,6 +11331,14 @@
                         "title": "Explorerenabled",
                         "description": "False while the organization's conversation explorer setting is off; `items` is empty then."
                     },
+                    "hiddenWorkspaceIds": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Hiddenworkspaceids",
+                        "description": "Workspaces that do not share their conversations with organization admins, by `shareConversationsWithOrgAdmins`. Their conversations are left out of every explorer route."
+                    },
                     "items": {
                         "items": {
                             "$ref": "#/components/schemas/ExplorerConversation"
@@ -11329,7 +11383,8 @@
                     "retentionDays",
                     "total",
                     "items",
-                    "nextPageToken"
+                    "nextPageToken",
+                    "hiddenWorkspaceIds"
                 ],
                 "title": "ExplorerConversationPage"
             },
@@ -11362,12 +11417,12 @@
                         },
                         "type": "array",
                         "title": "Series",
-                        "description": "One value per day of the requested period."
+                        "description": "One value per day of the counted period. Each day follows the same retention rule as `value`."
                     },
                     "value": {
                         "type": "integer",
                         "title": "Value",
-                        "description": "Value over the requested period."
+                        "description": "Value over the counted period. A workspace can keep fewer days than the longest retention of the selected workspaces. It adds only the days it keeps."
                     }
                 },
                 "type": "object",
@@ -11390,11 +11445,25 @@
                     },
                     "newUsers": {
                         "$ref": "#/components/schemas/ExplorerMetric",
-                        "description": "Users whose first kept conversation started in the period."
+                        "description": "Users whose first kept conversation matching the filters started in the period. With `search`, a user is new when their first match is in the period. A match is a turn or a conversation title."
+                    },
+                    "periodFrom": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Periodfrom",
+                        "description": "Start of the counted period. It is `updatedFrom`, moved up to the oldest time retention still keeps. With `workspaceId`, that is the longest retention of those workspaces. Without it, the longest retention of the organization."
+                    },
+                    "periodTo": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Periodto",
+                        "description": "End of the counted period, exclusive."
                     }
                 },
                 "type": "object",
                 "required": [
+                    "periodFrom",
+                    "periodTo",
                     "activeConversations",
                     "activeUsers",
                     "newUsers"
@@ -18703,6 +18772,7 @@
                         "title": "Visualizations"
                     }
                 },
+                "additionalProperties": false,
                 "type": "object",
                 "required": [
                     "dashboardId"

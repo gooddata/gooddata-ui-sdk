@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Hủy",
     "table.filter.error.tooLarge": "<strong>Lỗi:</strong> Lựa chọn trên các bộ lọc quá lớn — bỏ chọn một số giá trị và thử lại.",
     "table.header.ariaLabel": "Tiêu đề",
+    "table.row.openHint": "Nhấn Enter để mở thông tin chi tiết",
     "table.header.checkbox.ariaLabel": "Chọn hành động",
     "table.header.menu.ariaLabel": "Hành động",
     "table.bulkActions.chooseAction": "Chọn một hành động...",

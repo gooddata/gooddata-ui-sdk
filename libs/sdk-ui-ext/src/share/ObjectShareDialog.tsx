@@ -346,11 +346,12 @@ function ObjectShareDialogSession({
 
             <UiAddGranteeDialog
                 isOpen={isAddGranteeOpen}
-                loadOptions={actions.loadOptions}
+                loadPage={actions.loadGranteePage}
                 // The caller cannot grant above their own level; the server refuses it.
                 disabledLevels={grantableDisabledLevels}
                 disabledTooltip={grantLimitTooltip}
                 selectedGrantees={state.pendingGrantees}
+                hiddenGranteeIds={state.grantedIds}
                 onSelectedGranteesChange={actions.setPendingGrantees}
                 // Same checklist the grantee rows use, so a label scope can be narrowed
                 // while adding instead of only after the grant landed.

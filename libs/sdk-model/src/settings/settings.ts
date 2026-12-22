@@ -1194,8 +1194,8 @@ export interface IFeatureFlags {
     /**
      * Enable search for dashboards in the left navigation panel.
      *
-     * When enabled, users can search the dashboards list (Cmd/Ctrl+F) and the input is
-     * always visible once the workspace contains more than ten dashboards.
+     * The catalog collection navigation ({@link IFeatureFlags.enableCatalogCollections}) is the
+     * production-grade solution that replaces this search.
      */
     enableDashboardsSearch?: boolean;
 

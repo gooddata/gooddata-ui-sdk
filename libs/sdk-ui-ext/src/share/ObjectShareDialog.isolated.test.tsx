@@ -174,7 +174,7 @@ function makeController(
         openAddGrantee: noop,
         closeAddGrantee: noop,
         setPendingGrantees: noop,
-        loadOptions: async () => ({ users: [], groups: [] }),
+        loadGranteePage: async () => ({ options: [], hasNextPage: false }),
         confirmAddGrantees: asyncNoop,
         changePermissionLevel: vi.fn(asyncNoop),
         removeGrantee: vi.fn(asyncNoop),
@@ -209,6 +209,7 @@ function makeController(
         selectedLabelIdsByGrantee: {},
         inheritedLabelIdsByGrantee: {},
         pendingGrantees: [],
+        grantedIds: new Set(),
         ...stateOverrides,
     };
     return { state, actions, draft };

@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -87,6 +87,24 @@ describe("UiChip", () => {
     });
 });
 
+describe("UiChip in a form", () => {
+    it("submits nothing from any of its buttons", () => {
+        const onSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+        render(
+            <form onSubmit={onSubmit}>
+                <UiChip label="Table A" isDeletable onDelete={vi.fn()} />
+                <UiChip label="Table B" isActionable onAction={vi.fn()} />
+            </form>,
+        );
+        const buttons = screen.getAllByRole("button");
+        expect(buttons).toHaveLength(4);
+
+        buttons.forEach((button) => fireEvent.click(button));
+
+        expect(onSubmit).not.toHaveBeenCalled();
+    });
+});
+
 describe("UiChip when locked", () => {
     const renderInParent = (chip: { isDisabled?: boolean } = {}) => {
         const onClick = vi.fn();
@@ -120,6 +138,7 @@ describe("UiChip when locked", () => {
 });
 
 describeDisabledButtonContract("UiChip", {
+    canSubmit: false,
     enabledAriaDisabled: "always",
     disabledClassName: "gd-ui-kit-chip__trigger--isDisabled",
     renderButton: ({ isDisabled, onClick }) => (

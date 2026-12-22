@@ -8,8 +8,17 @@ import { UiIcon } from "../UiIcon/UiIcon.js";
 /**
  * @internal
  */
+export type UiErrorPageTitleLevel = "h1" | "h2";
+
+/**
+ * @internal
+ */
 export interface IUiErrorPageProps {
     title: ReactNode;
+    /**
+     * Heading element of the title. Defaults to `"h2"`.
+     */
+    titleLevel?: UiErrorPageTitleLevel;
     description?: ReactNode;
     dataTestId?: string;
     accessibilityConfig?: {
@@ -25,7 +34,13 @@ const { b, e } = bem("gd-ui-kit-error-page");
  *
  * @internal
  */
-export function UiErrorPage({ title, description, dataTestId, accessibilityConfig }: IUiErrorPageProps) {
+export function UiErrorPage({
+    title,
+    titleLevel: Title = "h2",
+    description,
+    dataTestId,
+    accessibilityConfig,
+}: IUiErrorPageProps) {
     return (
         <div
             className={b()}
@@ -43,7 +58,7 @@ export function UiErrorPage({ title, description, dataTestId, accessibilityConfi
                     />
                 </div>
                 <div className={e("text")}>
-                    <h2 className={e("title")}>{title}</h2>
+                    <Title className={e("title")}>{title}</Title>
                     {description ? <p className={e("description")}>{description}</p> : null}
                 </div>
             </div>

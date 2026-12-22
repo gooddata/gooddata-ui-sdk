@@ -672,6 +672,19 @@ export interface IAutomationsQuery {
 // @public
 export type IAutomationsQueryResult = IPagedResource<IAutomationMetadataObject>;
 
+// @alpha
+export interface IAvailableAssigneesPage {
+    readonly hasNextPage: boolean;
+    readonly items: IAvailableAccessGrantee[];
+}
+
+// @alpha
+export interface IAvailableAssigneesQueryOptions {
+    readonly page?: number;
+    readonly search?: string;
+    readonly type: IAvailableAccessGrantee["type"];
+}
+
 // @public
 export interface IBackendCapabilities {
     [key: string]: undefined | boolean | number | string;
@@ -2739,6 +2752,7 @@ export interface IOrganizationConversationsListOptions extends IOrganizationConv
 // @alpha
 export interface IOrganizationConversationsMetric {
     previous?: number;
+    series: IOrganizationConversationsSeriesPoint[];
     value: number;
 }
 
@@ -2750,6 +2764,12 @@ export interface IOrganizationConversationsPage {
     next?: string;
     retentionDays: number;
     total: number | null;
+}
+
+// @alpha
+export interface IOrganizationConversationsSeriesPoint {
+    date: string;
+    value: number;
 }
 
 // @alpha
@@ -3931,7 +3951,7 @@ export interface IWorkspaceMeasuresService {
 // @alpha
 export interface IWorkspaceObjectPermissionsService {
     getAccessList(target: IObjectPermissionsObject): Promise<IObjectAccessList>;
-    getAvailableAssignees(target?: IObjectPermissionsObject): Promise<IAvailableAccessGrantee[]>;
+    getAvailableAssignees(target: IObjectPermissionsObject | undefined, options: IAvailableAssigneesQueryOptions): Promise<IAvailableAssigneesPage>;
     getPermissionsForCurrentUser(target: IObjectPermissionsObject): Promise<AccessGranularPermission[]>;
     manageObjectPermissions(target: IObjectPermissionsObject, grantees: IGranularAccessGrantee[]): Promise<void>;
 }

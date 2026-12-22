@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Annuler",
     "table.filter.error.tooLarge": "<strong>Erreur :</strong> la sélection entre les filtres est trop importante — désélectionnez certaines valeurs et réessayez.",
     "table.header.ariaLabel": "En-tête",
+    "table.row.openHint": "Appuyez sur Entrée pour ouvrir les détails",
     "table.header.checkbox.ariaLabel": "Sélectionner une action",
     "table.header.menu.ariaLabel": "Actions",
     "table.bulkActions.chooseAction": "Choisissez une action…",

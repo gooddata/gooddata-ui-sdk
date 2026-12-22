@@ -76,4 +76,17 @@
             box-shadow: inset 0 0 0 1px var(--gd-palette-complementary-4);
         }
     }
+
+    // Forced colours would repaint the swatch and drop its inset border, leaving nothing of it. The
+    // colour is what the swatch shows, so it keeps it, outlined in a system colour so a pale one shows.
+    // The checker of an unset colour covers its parent's outline, so it carries the same one.
+    @media (forced-colors: active) {
+        &__fill,
+        &__bar,
+        &__transparent {
+            forced-color-adjust: none;
+            outline: 1px solid CanvasText;
+            outline-offset: -1px;
+        }
+    }
 }

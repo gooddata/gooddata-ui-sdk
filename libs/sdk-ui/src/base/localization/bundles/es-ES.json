@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Cancelar",
     "table.filter.error.tooLarge": "<strong>Error:</strong> La selección a través de los filtros es demasiado grande — anule la selección de algunos valores e inténtelo de nuevo.",
     "table.header.ariaLabel": "Cabecera",
+    "table.row.openHint": "Pulse Enter para abrir los detalles",
     "table.header.checkbox.ariaLabel": "Seleccionar acción",
     "table.header.menu.ariaLabel": "Acciones",
     "table.bulkActions.chooseAction": "Elige una acción…",

@@ -705,7 +705,7 @@ const acceptingObjectPermissions: IWorkspaceObjectPermissionsService = {
     getAccessList: async () => ({ grants: [] }),
     getPermissionsForCurrentUser: async () => [],
     manageObjectPermissions: async () => {},
-    getAvailableAssignees: async () => [],
+    getAvailableAssignees: async () => ({ items: [], hasNextPage: false }),
 };
 
 function withAcceptingObjectPermissions(backend: IAnalyticalBackend): IAnalyticalBackend {

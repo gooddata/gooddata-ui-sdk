@@ -35020,6 +35020,260 @@
                     }
                 }
             }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts/{textId}": {
+            "put": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Set the translation of one text of an AI translation job.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.",
+                "operationId": "updateTranslationJobText",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "textId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TranslationJobTextUpdate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationJobText"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/save": {
+            "post": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Save the drafts of an AI translation job.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace's metadata language switches to it.",
+                "operationId": "saveTranslationJob",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationJob"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/xliff": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.",
+                "operationId": "getTranslationJobXliff",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "XLIFF file with the translations and the drafts.",
+                        "content": {
+                            "application/xml": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Xliff"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) List the texts of an AI translation job for its review.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.",
+                "operationId": "getTranslationJobReview",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TranslationJobReview"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
+        },
+        "/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/csv": {
+            "get": {
+                "tags": [
+                    "Localization",
+                    "actions"
+                ],
+                "summary": "(EXPERIMENTAL) Download the texts of an AI translation job as CSV.",
+                "description": "(EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.",
+                "operationId": "getTranslationJobCsv",
+                "parameters": [
+                    {
+                        "name": "workspaceId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "jobId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CSV file with the texts of the job.",
+                        "content": {
+                            "text/csv": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-gdc-security-info": {
+                    "permissions": [
+                        "MANAGE"
+                    ],
+                    "description": "Minimal permission required to use this endpoint."
+                }
+            }
         }
     },
     "components": {
@@ -38651,10 +38905,9 @@
                         "$ref": "#/components/schemas/DashboardExportSettings"
                     },
                     "widgetIds": {
-                        "maxItems": 1,
-                        "uniqueItems": true,
+                        "maxItems": 100,
                         "type": "array",
-                        "description": "List of widget identifiers to be exported. Note that only one widget is currently supported.",
+                        "description": "List of widget identifiers to be exported. An empty list exports the whole dashboard. Duplicate identifiers are ignored. PDF format supports one widget only.",
                         "items": {
                             "type": "string"
                         }
@@ -39385,6 +39638,13 @@
                             "$ref": "#/components/schemas/DeclarativeCatalogCollection"
                         }
                     },
+                    "computedAttributeExtensions": {
+                        "type": "array",
+                        "description": "A list of computed attribute permissions assigned to a related computed attribute.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeComputedAttributeExtension"
+                        }
+                    },
                     "computedAttributes": {
                         "type": "array",
                         "description": "A list of computed attributes available in the model.",
@@ -39553,6 +39813,21 @@
                         "description": "Value used in coalesce during joins instead of null.",
                         "example": "empty_value"
                     },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.",
+                        "nullable": true,
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeAttributePermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeAttributePermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    },
                     "sortColumn": {
                         "maxLength": 255,
                         "type": "string",
@@ -39611,6 +39886,35 @@
                     }
                 },
                 "description": "A dataset attribute."
+            },
+            "DeclarativeAttributeExtension": {
+                "required": [
+                    "id",
+                    "permissions"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Attribute ID.",
+                        "example": "customer_name"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions.",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeAttributePermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeAttributePermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    }
+                }
             },
             "DeclarativeAttributeHierarchy": {
                 "required": [
@@ -39675,6 +39979,66 @@
                         "example": "Count of goods"
                     }
                 }
+            },
+            "DeclarativeAttributePermissionAssignment": {
+                "required": [
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Permission name.",
+                        "enum": [
+                            "EDIT",
+                            "SHARE",
+                            "VIEW"
+                        ]
+                    }
+                },
+                "description": "Attribute permission."
+            },
+            "DeclarativeAttributePermissionForAssignee": {
+                "required": [
+                    "assignee",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Attribute permission for an assignee.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeAttributePermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assignee": {
+                                "$ref": "#/components/schemas/AssigneeIdentifier"
+                            }
+                        }
+                    }
+                ]
+            },
+            "DeclarativeAttributePermissionForAssigneeRule": {
+                "required": [
+                    "assigneeRule",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Attribute permission for a collection of assignees identified by a rule.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeAttributePermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assigneeRule": {
+                                "$ref": "#/components/schemas/AssigneeRule"
+                            }
+                        }
+                    }
+                ]
             },
             "DeclarativeAutomation": {
                 "required": [
@@ -40205,6 +40569,21 @@
                         "description": "Value used in coalesce during joins instead of null.",
                         "example": "empty_value"
                     },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.",
+                        "nullable": true,
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    },
                     "tags": {
                         "uniqueItems": true,
                         "type": "array",
@@ -40269,6 +40648,96 @@
                     }
                 },
                 "description": "A definition of the computed attribute content."
+            },
+            "DeclarativeComputedAttributeExtension": {
+                "required": [
+                    "id",
+                    "permissions"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Computed attribute ID.",
+                        "example": "customer-segment"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions.",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "DeclarativeComputedAttributePermissionAssignment": {
+                "required": [
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Permission name.",
+                        "enum": [
+                            "EDIT",
+                            "SHARE",
+                            "VIEW"
+                        ]
+                    }
+                },
+                "description": "Computed attribute permission.",
+                "nullable": true
+            },
+            "DeclarativeComputedAttributePermissionForAssignee": {
+                "required": [
+                    "assignee",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Computed attribute permission for an assignee.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assignee": {
+                                "$ref": "#/components/schemas/AssigneeIdentifier"
+                            }
+                        }
+                    }
+                ]
+            },
+            "DeclarativeComputedAttributePermissionForAssigneeRule": {
+                "required": [
+                    "assigneeRule",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Computed attribute permission for a collection of assignees identified by a rule.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeComputedAttributePermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assigneeRule": {
+                                "$ref": "#/components/schemas/AssigneeRule"
+                            }
+                        }
+                    }
+                ]
             },
             "DeclarativeCspDirective": {
                 "required": [
@@ -41073,6 +41542,21 @@
                         "description": "Value used in coalesce during joins instead of null.",
                         "example": "0"
                     },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.",
+                        "nullable": true,
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeFactPermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeFactPermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    },
                     "sourceColumn": {
                         "maxLength": 255,
                         "type": "string",
@@ -41116,6 +41600,95 @@
                     }
                 },
                 "description": "A dataset fact."
+            },
+            "DeclarativeFactExtension": {
+                "required": [
+                    "id",
+                    "permissions"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Fact ID.",
+                        "example": "order_amount"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions.",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeFactPermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeFactPermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "DeclarativeFactPermissionAssignment": {
+                "required": [
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Permission name.",
+                        "enum": [
+                            "EDIT",
+                            "SHARE",
+                            "VIEW"
+                        ]
+                    }
+                },
+                "description": "Fact permission."
+            },
+            "DeclarativeFactPermissionForAssignee": {
+                "required": [
+                    "assignee",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Fact permission for an assignee.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeFactPermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assignee": {
+                                "$ref": "#/components/schemas/AssigneeIdentifier"
+                            }
+                        }
+                    }
+                ]
+            },
+            "DeclarativeFactPermissionForAssigneeRule": {
+                "required": [
+                    "assigneeRule",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Fact permission for a collection of assignees identified by a rule.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeFactPermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assigneeRule": {
+                                "$ref": "#/components/schemas/AssigneeRule"
+                            }
+                        }
+                    }
+                ]
             },
             "DeclarativeFilterContext": {
                 "required": [
@@ -41442,6 +42015,21 @@
                         "description": "Value used in coalesce during joins instead of null.",
                         "example": "empty_value"
                     },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them. A primary label takes the permissions of its attribute. A PUT rejects this property on a primary label.",
+                        "nullable": true,
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeLabelPermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeLabelPermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    },
                     "sourceColumn": {
                         "maxLength": 255,
                         "type": "string",
@@ -41508,6 +42096,95 @@
                 },
                 "description": "A attribute label."
             },
+            "DeclarativeLabelExtension": {
+                "required": [
+                    "id",
+                    "permissions"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "pattern": "^(?!\\.)[.A-Za-z0-9_-]{1,255}$",
+                        "type": "string",
+                        "description": "Label ID.",
+                        "example": "customer_email"
+                    },
+                    "permissions": {
+                        "type": "array",
+                        "description": "A list of permissions.",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeLabelPermissionForAssignee"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/DeclarativeLabelPermissionForAssigneeRule"
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "DeclarativeLabelPermissionAssignment": {
+                "required": [
+                    "name"
+                ],
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Permission name.",
+                        "enum": [
+                            "EDIT",
+                            "SHARE",
+                            "VIEW"
+                        ]
+                    }
+                },
+                "description": "Label permission."
+            },
+            "DeclarativeLabelPermissionForAssignee": {
+                "required": [
+                    "assignee",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Label permission for an assignee.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeLabelPermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assignee": {
+                                "$ref": "#/components/schemas/AssigneeIdentifier"
+                            }
+                        }
+                    }
+                ]
+            },
+            "DeclarativeLabelPermissionForAssigneeRule": {
+                "required": [
+                    "assigneeRule",
+                    "name"
+                ],
+                "type": "object",
+                "description": "Label permission for a collection of assignees identified by a rule.",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/DeclarativeLabelPermissionAssignment"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "assigneeRule": {
+                                "$ref": "#/components/schemas/AssigneeRule"
+                            }
+                        }
+                    }
+                ]
+            },
             "DeclarativeLabelTranslation": {
                 "required": [
                     "locale",
@@ -41531,6 +42208,13 @@
             "DeclarativeLdm": {
                 "type": "object",
                 "properties": {
+                    "attributeExtensions": {
+                        "type": "array",
+                        "description": "The permissions assigned to attributes defined in a parent workspace.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeAttributeExtension"
+                        }
+                    },
                     "calendars": {
                         "type": "object",
                         "additionalProperties": {
@@ -41557,6 +42241,20 @@
                         "description": "An array containing date-related datasets.",
                         "items": {
                             "$ref": "#/components/schemas/DeclarativeDateDataset"
+                        }
+                    },
+                    "factExtensions": {
+                        "type": "array",
+                        "description": "The permissions assigned to facts defined in a parent workspace.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeFactExtension"
+                        }
+                    },
+                    "labelExtensions": {
+                        "type": "array",
+                        "description": "The permissions assigned to labels defined in a parent workspace.",
+                        "items": {
+                            "$ref": "#/components/schemas/DeclarativeLabelExtension"
                         }
                     }
                 },
@@ -42825,7 +43523,9 @@
                             "EMBEDDING_ORIGINS",
                             "AI_LAKE_CREDENTIAL_VENDING",
                             "CONVERSATION_EXPLORER",
-                            "ENABLE_CA_IN_UDF"
+                            "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                            "ENABLE_CA_IN_UDF",
+                            "ADDITIONAL_DRILL_URL_SCHEMES"
                         ]
                     }
                 },
@@ -61223,7 +61923,9 @@
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
                                     "CONVERSATION_EXPLORER",
-                                    "ENABLE_CA_IN_UDF"
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                                    "ENABLE_CA_IN_UDF",
+                                    "ADDITIONAL_DRILL_URL_SCHEMES"
                                 ]
                             }
                         }
@@ -61342,7 +62044,9 @@
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
                                     "CONVERSATION_EXPLORER",
-                                    "ENABLE_CA_IN_UDF"
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                                    "ENABLE_CA_IN_UDF",
+                                    "ADDITIONAL_DRILL_URL_SCHEMES"
                                 ]
                             }
                         }
@@ -61486,7 +62190,9 @@
                                             "EMBEDDING_ORIGINS",
                                             "AI_LAKE_CREDENTIAL_VENDING",
                                             "CONVERSATION_EXPLORER",
-                                            "ENABLE_CA_IN_UDF"
+                                            "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                                            "ENABLE_CA_IN_UDF",
+                                            "ADDITIONAL_DRILL_URL_SCHEMES"
                                         ]
                                     }
                                 },
@@ -61596,7 +62302,9 @@
                                     "EMBEDDING_ORIGINS",
                                     "AI_LAKE_CREDENTIAL_VENDING",
                                     "CONVERSATION_EXPLORER",
-                                    "ENABLE_CA_IN_UDF"
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                                    "ENABLE_CA_IN_UDF",
+                                    "ADDITIONAL_DRILL_URL_SCHEMES"
                                 ]
                             }
                         }
@@ -72471,7 +73179,8 @@
                                     "DEFAULT_VISUALIZATION_VISIBILITY",
                                     "DEFAULT_METRIC_VISIBILITY",
                                     "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
-                                    "QUERY_ENGINE"
+                                    "QUERY_ENGINE",
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
                                 ]
                             }
                         }
@@ -72585,7 +73294,8 @@
                                     "DEFAULT_VISUALIZATION_VISIBILITY",
                                     "DEFAULT_METRIC_VISIBILITY",
                                     "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
-                                    "QUERY_ENGINE"
+                                    "QUERY_ENGINE",
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
                                 ]
                             }
                         }
@@ -72765,7 +73475,8 @@
                                     "DEFAULT_VISUALIZATION_VISIBILITY",
                                     "DEFAULT_METRIC_VISIBILITY",
                                     "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
-                                    "QUERY_ENGINE"
+                                    "QUERY_ENGINE",
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
                                 ]
                             }
                         }
@@ -72878,7 +73589,8 @@
                                     "DEFAULT_VISUALIZATION_VISIBILITY",
                                     "DEFAULT_METRIC_VISIBILITY",
                                     "GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE",
-                                    "QUERY_ENGINE"
+                                    "QUERY_ENGINE",
+                                    "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
                                 ]
                             }
                         }
@@ -78972,7 +79684,9 @@
                             "QUERY_ENGINE",
                             "AI_LAKE_CREDENTIAL_VENDING",
                             "CONVERSATION_EXPLORER",
-                            "ENABLE_CA_IN_UDF"
+                            "SHARE_CONVERSATIONS_WITH_ORG_ADMINS",
+                            "ENABLE_CA_IN_UDF",
+                            "ADDITIONAL_DRILL_URL_SCHEMES"
                         ]
                     }
                 },
@@ -80132,6 +80846,118 @@
                     }
                 },
                 "description": "(EXPERIMENTAL) A request to translate the workspace metadata with AI."
+            },
+            "TranslationJobReview": {
+                "required": [
+                    "texts",
+                    "total"
+                ],
+                "type": "object",
+                "properties": {
+                    "texts": {
+                        "type": "array",
+                        "description": "All texts of the job: the ambiguous ones first, then the skipped ones, then those that a reviewer or a metadata edit changed, and the clean ones last. The list is limited in length.",
+                        "items": {
+                            "$ref": "#/components/schemas/TranslationJobText"
+                        }
+                    },
+                    "total": {
+                        "type": "integer",
+                        "description": "All texts of the job, including those the list leaves out.",
+                        "format": "int32"
+                    }
+                },
+                "description": "(EXPERIMENTAL) The texts of a job in PREVIEW with their drafts."
+            },
+            "TranslationJobText": {
+                "required": [
+                    "field",
+                    "objectId",
+                    "objectType",
+                    "sourceText",
+                    "status",
+                    "tagIndex",
+                    "textId"
+                ],
+                "type": "object",
+                "properties": {
+                    "field": {
+                        "type": "string",
+                        "description": "TITLE, DESCRIPTION, TAG or FREE_FORM.",
+                        "enum": [
+                            "TITLE",
+                            "DESCRIPTION",
+                            "TAG",
+                            "FREE_FORM"
+                        ]
+                    },
+                    "jsonPath": {
+                        "type": "string",
+                        "description": "The JSON path of a free-form text in the object."
+                    },
+                    "objectId": {
+                        "type": "string"
+                    },
+                    "objectTitle": {
+                        "type": "string",
+                        "description": "The title of the object."
+                    },
+                    "objectType": {
+                        "type": "string",
+                        "description": "The object type, for example metric or visualizationObject."
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "reasonCode": {
+                        "type": "string",
+                        "description": "Why the text needs a review: an ambiguity category, a skip reason, EDITED, SKIPPED_BY_REVIEWER, SOURCE_CHANGED or TAGS_INCOMPLETE."
+                    },
+                    "sourceText": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "description": "TRANSLATED, AMBIGUOUS or SKIPPED.",
+                        "enum": [
+                            "PENDING",
+                            "TRANSLATED",
+                            "AMBIGUOUS",
+                            "SKIPPED"
+                        ]
+                    },
+                    "suggestion": {
+                        "type": "string",
+                        "description": "A better translation that the AI review proposes for an ambiguous text."
+                    },
+                    "tagIndex": {
+                        "type": "integer",
+                        "description": "The position of a tag in the tags of the object.",
+                        "format": "int32"
+                    },
+                    "textId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "translation": {
+                        "type": "string"
+                    }
+                },
+                "description": "(EXPERIMENTAL) One text of an AI translation job."
+            },
+            "TranslationJobTextUpdate": {
+                "required": [
+                    "translation"
+                ],
+                "type": "object",
+                "properties": {
+                    "translation": {
+                        "type": "string",
+                        "description": "The translation. Null skips the text: the save keeps its stored translation, if it has one.",
+                        "nullable": true
+                    }
+                },
+                "description": "(EXPERIMENTAL) The reviewer's translation of one text."
             },
             "UserAssignee": {
                 "required": [

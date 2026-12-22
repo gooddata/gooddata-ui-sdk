@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Prekliči",
     "table.filter.error.tooLarge": "<strong>Napaka:</strong> Izbira prek filtrov prevelika — izberite manj vrednosti in poskusite znova.",
     "table.header.ariaLabel": "Glava",
+    "table.row.openHint": "Za odpiranje podrobnosti pritisnite Enter",
     "table.header.checkbox.ariaLabel": "Izberite dejanje",
     "table.header.menu.ariaLabel": "Dejanja",
     "table.bulkActions.chooseAction": "Izberite dejanje...",

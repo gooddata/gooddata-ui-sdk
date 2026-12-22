@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Annuleren",
     "table.filter.error.tooLarge": "<strong>Fout:</strong> Selectie over filters te groot - deselecteer enkele waarden en probeer het opnieuw.",
     "table.header.ariaLabel": "Kop",
+    "table.row.openHint": "Druk op Enter om details te openen",
     "table.header.checkbox.ariaLabel": "Actie kiezen",
     "table.header.menu.ariaLabel": "Acties",
     "table.bulkActions.chooseAction": "Kies een actie...",

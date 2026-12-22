@@ -57,6 +57,7 @@ describe("OrganizationConversationsService", () => {
                 total: 0,
                 explorerEnabled: true,
                 retentionDays: 365,
+                hiddenWorkspaceIds: [],
             }),
         );
 
@@ -85,6 +86,7 @@ describe("OrganizationConversationsService", () => {
                 total: null,
                 explorerEnabled: true,
                 retentionDays: 365,
+                hiddenWorkspaceIds: [],
             }),
         );
 
@@ -123,6 +125,7 @@ describe("OrganizationConversationsService", () => {
                 total: 15043,
                 explorerEnabled: true,
                 retentionDays: 90,
+                hiddenWorkspaceIds: [],
             }),
         );
 
@@ -151,6 +154,8 @@ describe("OrganizationConversationsService", () => {
         const metric = (value: number, previous: number | null) => ({ value, previous, series: [] });
         vi.mocked(GenAiApi_GetOrganizationConversationSummary).mockResolvedValue(
             summaryResponse({
+                periodFrom: "2026-12-01T00:00:00Z",
+                periodTo: "2026-12-03T00:00:00Z",
                 activeConversations: metric(3, 2),
                 activeUsers: metric(2, 1),
                 newUsers: metric(1, null),
@@ -167,10 +172,38 @@ describe("OrganizationConversationsService", () => {
             updatedTo: "2026-12-01T00:00:00.000Z",
         });
         expect(summary).toEqual({
-            activeConversations: { value: 3, previous: 2 },
-            activeUsers: { value: 2, previous: 1 },
-            newUsers: { value: 1, previous: undefined },
+            activeConversations: { value: 3, previous: 2, series: [] },
+            activeUsers: { value: 2, previous: 1, series: [] },
+            newUsers: { value: 1, previous: undefined, series: [] },
         });
+    });
+
+    it("keeps one value per day in the summary, oldest day first", async () => {
+        const metric = (series: Array<{ date: string; value: number }>) => ({
+            value: 5,
+            previous: 4,
+            series,
+        });
+        vi.mocked(GenAiApi_GetOrganizationConversationSummary).mockResolvedValue(
+            summaryResponse({
+                periodFrom: "2026-12-01T00:00:00Z",
+                periodTo: "2026-12-03T00:00:00Z",
+                activeConversations: metric([
+                    { date: "2026-12-02", value: 3 },
+                    { date: "2026-12-01", value: 2 },
+                ]),
+                activeUsers: metric([]),
+                newUsers: metric([{ date: "2026-12-01", value: 0 }]),
+            }),
+        );
+
+        const summary = await new OrganizationConversationsService(authCall).getSummary();
+
+        expect(summary.activeConversations.series).toEqual([
+            { date: "2026-12-01", value: 2 },
+            { date: "2026-12-02", value: 3 },
+        ]);
+        expect(summary.newUsers.series).toEqual([{ date: "2026-12-01", value: 0 }]);
     });
 
     it("sends every filter to the list", async () => {
@@ -181,6 +214,7 @@ describe("OrganizationConversationsService", () => {
                 total: 0,
                 explorerEnabled: true,
                 retentionDays: 365,
+                hiddenWorkspaceIds: [],
             }),
         );
 
@@ -209,7 +243,13 @@ describe("OrganizationConversationsService", () => {
     it("sends the same filters to the summary", async () => {
         const metric = { value: 0, previous: null, series: [] };
         vi.mocked(GenAiApi_GetOrganizationConversationSummary).mockResolvedValue(
-            summaryResponse({ activeConversations: metric, activeUsers: metric, newUsers: metric }),
+            summaryResponse({
+                activeConversations: metric,
+                activeUsers: metric,
+                newUsers: metric,
+                periodFrom: "2026-12-01T00:00:00Z",
+                periodTo: "2026-12-03T00:00:00Z",
+            }),
         );
 
         await new OrganizationConversationsService(authCall).getSummary({

@@ -16,6 +16,7 @@ export function ChipDeleteButton({
 }: IChipDeleteButtonProps) {
     return (
         <button
+            type="button"
             data-testid={dataTestId ? `${dataTestId}-delete-button` : undefined}
             aria-label={deleteAriaLabel}
             aria-describedby={deleteAriaDescribedBy}

@@ -69,6 +69,7 @@ export function ChipContent({
     const button = useMemo(() => {
         return (
             <button
+                type="button"
                 data-testid={dataTestId}
                 className={e("trigger", {
                     variant,

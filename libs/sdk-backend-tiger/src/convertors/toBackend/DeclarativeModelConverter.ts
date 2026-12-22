@@ -7,13 +7,19 @@ import {
     type DataSourceTableIdentifier,
     type DeclarativeAggregatedFact,
     type DeclarativeAttribute,
+    type DeclarativeAttributeExtension,
+    type DeclarativeAttributePermissionsInner,
     type DeclarativeCalendar,
     type DeclarativeDataset,
     type DeclarativeDatasetExtension,
     type DeclarativeDatasetSql,
     type DeclarativeDateDataset,
     type DeclarativeFact,
+    type DeclarativeFactExtension,
+    type DeclarativeFactPermissionsInner,
     type DeclarativeLabel,
+    type DeclarativeLabelExtension,
+    type DeclarativeLabelPermissionsInner,
     type DeclarativeLdm,
     type DeclarativeReference,
     type DeclarativeReferenceSource,
@@ -28,6 +34,7 @@ import {
 import {
     type DeclarativeCalendarDefinition,
     type DeclarativeConditionalFormattingValue,
+    type DeclarativeLdmObjectPermission,
     type IDeclarativeAggregatedFact,
     type IDeclarativeAttribute,
     type IDeclarativeCalendar,
@@ -44,6 +51,7 @@ import {
     type IDeclarativeGrainIdentifier,
     type IDeclarativeLabel,
     type IDeclarativeLabelIdentifier,
+    type IDeclarativeLdmObjectExtension,
     type IDeclarativeLogicalModel,
     type IDeclarativeReference,
     type IDeclarativeReferenceSource,
@@ -59,14 +67,38 @@ import {
     withoutUndefined,
 } from "../shared/declarativeFields.js";
 
+/**
+ * The backend has one permission type per kind of object. They have the same shape.
+ */
+type BackendLdmObjectPermission =
+    | DeclarativeAttributePermissionsInner
+    | DeclarativeFactPermissionsInner
+    | DeclarativeLabelPermissionsInner;
+
+type BackendLdmObjectExtension = DeclarativeAttributeExtension &
+    DeclarativeFactExtension &
+    DeclarativeLabelExtension;
+
 export function convertDeclarativeLdmToBackend(ldm: IDeclarativeLogicalModel): DeclarativeLdm {
-    const { calendars, datasetExtensions, datasets, dateInstances, ...unmapped } = ldm;
+    const {
+        attributeExtensions,
+        calendars,
+        datasetExtensions,
+        datasets,
+        dateInstances,
+        factExtensions,
+        labelExtensions,
+        ...unmapped
+    } = ldm;
     assertAllFieldsMapped(unmapped);
     return withoutUndefined({
+        attributeExtensions: mapArray(attributeExtensions, convertLdmObjectExtension),
         calendars: mapRecord(calendars, convertCalendar),
         datasetExtensions: mapArray(datasetExtensions, convertDatasetExtension),
         datasets: mapArray(datasets, convertDataset),
         dateInstances: mapArray(dateInstances, convertDateDataset),
+        factExtensions: mapArray(factExtensions, convertLdmObjectExtension),
+        labelExtensions: mapArray(labelExtensions, convertLdmObjectExtension),
     });
 }
 
@@ -206,6 +238,7 @@ function convertAttribute(attribute: IDeclarativeAttribute): DeclarativeAttribut
         labels,
         locale,
         nullValue,
+        permissions,
         sortColumn,
         sortDirection,
         sourceColumn,
@@ -225,6 +258,7 @@ function convertAttribute(attribute: IDeclarativeAttribute): DeclarativeAttribut
         labels: mapArray(labels, convertLabel),
         locale,
         nullValue,
+        permissions: convertPermissions(permissions),
         sortColumn,
         sortDirection,
         sourceColumn,
@@ -244,6 +278,7 @@ function convertLabel(label: IDeclarativeLabel): DeclarativeLabel {
         isNullable,
         locale,
         nullValue,
+        permissions,
         sourceColumn,
         sourceColumnDataType,
         tags,
@@ -262,6 +297,7 @@ function convertLabel(label: IDeclarativeLabel): DeclarativeLabel {
         isNullable,
         locale,
         nullValue,
+        permissions: convertPermissions(permissions),
         sourceColumn,
         sourceColumnDataType,
         tags: copyArray(tags),
@@ -345,6 +381,7 @@ function convertFact(fact: IDeclarativeFact): DeclarativeFact {
         isHidden,
         isNullable,
         nullValue,
+        permissions,
         sourceColumn,
         sourceColumnDataType,
         tags,
@@ -358,6 +395,7 @@ function convertFact(fact: IDeclarativeFact): DeclarativeFact {
         isHidden,
         isNullable,
         nullValue,
+        permissions: convertPermissions(permissions),
         sourceColumn,
         sourceColumnDataType,
         tags: copyArray(tags),
@@ -454,4 +492,31 @@ function convertGeoCollectionIdentifier(
     const { id, kind, ...unmapped } = identifier;
     assertAllFieldsMapped(unmapped);
     return withoutUndefined({ id, kind });
+}
+
+function convertLdmObjectExtension(extension: IDeclarativeLdmObjectExtension): BackendLdmObjectExtension {
+    const { id, permissions, ...unmapped } = extension;
+    assertAllFieldsMapped(unmapped);
+    return { id, permissions: mapArray(permissions, convertPermission) };
+}
+
+function convertPermissions(
+    permissions: DeclarativeLdmObjectPermission[] | null | undefined,
+): BackendLdmObjectPermission[] | null | undefined {
+    return permissions === null ? null : mapArray(permissions, convertPermission);
+}
+
+function convertPermission(permission: DeclarativeLdmObjectPermission): BackendLdmObjectPermission {
+    if ("assignee" in permission) {
+        const { assignee, name, ...unmapped } = permission;
+        assertAllFieldsMapped(unmapped);
+        const { id, type, ...unmappedAssignee } = assignee;
+        assertAllFieldsMapped(unmappedAssignee);
+        return { assignee: { id, type }, name };
+    }
+    const { assigneeRule, name, ...unmapped } = permission;
+    assertAllFieldsMapped(unmapped);
+    const { type, ...unmappedRule } = assigneeRule;
+    assertAllFieldsMapped(unmappedRule);
+    return { assigneeRule: { type }, name };
 }

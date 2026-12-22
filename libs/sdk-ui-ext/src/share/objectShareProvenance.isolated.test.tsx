@@ -130,10 +130,13 @@ function makeStatefulService(initial: Record<string, Record<string, ISources>>) 
             }
             return undefined;
         }),
-        getAvailableAssignees: vi.fn(async () => [
-            { type: "user" as const, ref: idRef(U1), name: U1, email: `${U1}@example.com` },
-            { type: "user" as const, ref: idRef("u2"), name: "u2", email: "u2@example.com" },
-        ]),
+        getAvailableAssignees: vi.fn(async () => {
+            const items = [
+                { type: "user" as const, ref: idRef(U1), name: U1, email: `${U1}@example.com` },
+                { type: "user" as const, ref: idRef("u2"), name: "u2", email: "u2@example.com" },
+            ];
+            return { items, hasNextPage: false };
+        }),
     };
     /** What this workspace grants the grantee on the shared ATTRIBUTE right now. */
     const directOnObject = (granteeId = U1) =>

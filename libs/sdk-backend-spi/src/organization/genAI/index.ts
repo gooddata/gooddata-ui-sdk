@@ -285,6 +285,28 @@ export interface IOrganizationConversationsMetric {
      * Value over the period of the same length right before it; undefined when retention no longer holds it.
      */
     previous?: number;
+
+    /**
+     * One value per day of the filtered period, oldest first.
+     */
+    series: IOrganizationConversationsSeriesPoint[];
+}
+
+/**
+ * The value of a summary number on one day.
+ *
+ * @alpha
+ */
+export interface IOrganizationConversationsSeriesPoint {
+    /**
+     * The day, as YYYY-MM-DD.
+     */
+    date: string;
+
+    /**
+     * Value on that day.
+     */
+    value: number;
 }
 
 /**

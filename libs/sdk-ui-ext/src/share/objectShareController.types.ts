@@ -2,7 +2,7 @@
 
 import type { AccessGranularPermission, ObjRef } from "@gooddata/sdk-model";
 import type { GoodDataSdkError } from "@gooddata/sdk-ui";
-import type { GeneralAccessValue, IUiGranteeAsyncOptions, IUiPickedGrantee } from "@gooddata/sdk-ui-kit";
+import type { GeneralAccessValue, IUiPickedGrantee, UiGranteeAsyncPageLoader } from "@gooddata/sdk-ui-kit";
 
 import type { IObjectAccessSummary, IObjectShareLabel } from "./types.js";
 
@@ -231,6 +231,11 @@ export interface IObjectShareControllerState {
     pendingGeneralAccess?: GeneralAccessValue;
     /** Grantees staged in the add-grantee dialog before confirmation. */
     pendingGrantees: IUiPickedGrantee[];
+    /**
+     * Ids of the listed grantees, which the add-grantee picker does not offer. Rows whose
+     * removal is still in flight are included until the removal lands.
+     */
+    grantedIds: ReadonlySet<string>;
 }
 
 /**
@@ -241,11 +246,10 @@ export interface IObjectShareControllerActions {
     closeAddGrantee: () => void;
     setPendingGrantees: (next: IUiPickedGrantee[]) => void;
     /**
-     * Loader for the add-grantee picker. Wraps `getAvailableAssignees` with
-     * client-side search + already-picked filtering, returning the picker's
-     * `{ groups, users }` shape. Excludes already-granted grantees.
+     * Page loader for the add-grantee picker. Wraps `getAvailableAssignees`, which
+     * searches and pages users or groups on the backend.
      */
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    loadGranteePage: UiGranteeAsyncPageLoader;
     /** Commit all pending grantees to the backend. */
     confirmAddGrantees: () => Promise<void>;
 

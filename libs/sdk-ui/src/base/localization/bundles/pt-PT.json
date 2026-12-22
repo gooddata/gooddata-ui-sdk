@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Cancelar",
     "table.filter.error.tooLarge": "<strong>Erro: </strong>Seleção entre filtros muito grande — desmarque alguns valores e tente novamente.",
     "table.header.ariaLabel": "Cabeçalho",
+    "table.row.openHint": "Pressione Enter para abrir os detalhes",
     "table.header.checkbox.ariaLabel": "Selecione a ação",
     "table.header.menu.ariaLabel": "Ações",
     "table.bulkActions.chooseAction": "Escolha uma ação...",

@@ -32,7 +32,9 @@ type UnmappedTypes =
     | "AUTHORIZATION_SERVER_REDIRECT_POLICY"
     | "QUERY_ENGINE"
     | "EMBEDDING_ORIGINS"
-    | "ENABLE_CA_IN_UDF";
+    | "ENABLE_CA_IN_UDF"
+    | "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
+    | "ADDITIONAL_DRILL_URL_SCHEMES";
 
 // Only mandatory types
 type MandatoryTypes = Exclude<AllSettingsType, UnmappedTypes>;

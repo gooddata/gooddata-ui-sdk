@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "İptal",
     "table.filter.error.tooLarge": "<strong>Hata:</strong> Filtreler arası seçim çok büyük — bazı değerleri kaldırın ve tekrar deneyin.",
     "table.header.ariaLabel": "Başlık",
+    "table.row.openHint": "Ayrıntıları açmak için Enter tuşuna basın",
     "table.header.checkbox.ariaLabel": "Eylem seç",
     "table.header.menu.ariaLabel": "Eylemler",
     "table.bulkActions.chooseAction": "Bir eylem seçin...",

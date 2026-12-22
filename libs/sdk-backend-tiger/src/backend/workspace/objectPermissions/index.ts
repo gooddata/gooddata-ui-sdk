@@ -37,14 +37,14 @@ import {
     EntitiesApi_GetEntityMetrics,
     EntitiesApi_GetEntityVisualizationObjects,
 } from "@gooddata/api-client-tiger/endpoints/entitiesObjects";
-import { ProfileApi_GetCurrent } from "@gooddata/api-client-tiger/endpoints/profile";
 import {
+    type IAvailableAssigneesPage,
+    type IAvailableAssigneesQueryOptions,
     type IObjectPermissionsObject,
     type IWorkspaceObjectPermissionsService,
 } from "@gooddata/sdk-backend-spi";
 import {
     type AccessGranularPermission,
-    type IAvailableAccessGrantee,
     type IGranularAccessGrantee,
     type IObjectAccessList,
     type ObjectPermissionsObjectKind,
@@ -61,7 +61,8 @@ import {
 import { type TigerAuthenticatedCallGuard } from "../../../types/index.js";
 import { objRefToIdentifier } from "../../../utils/api.js";
 
-const PAGE_SIZE = 1000;
+// One page per listing, never all of them: a workspace can hold tens of thousands of users.
+const ASSIGNEES_PAGE_SIZE = 100;
 
 // Every permission family has its own request schema with the same shape, so one payload item
 // must satisfy all of them to be dispatched by kind.
@@ -129,65 +130,52 @@ export class TigerWorkspaceObjectPermissionsService implements IWorkspaceObjectP
     }
 
     public async getAvailableAssignees(
-        _target?: IObjectPermissionsObject,
-    ): Promise<IAvailableAccessGrantee[]> {
-        // Composed from workspace-wide user/group lists, filtered to exclude the
-        // current user. Admins aren't filtered: the listing endpoints don't
-        // expose role information.
-        const [currentUserId, users, userGroups] = await Promise.all([
-            this.authCall((client) => ProfileApi_GetCurrent(client.axios).then((p) => p.userId)),
-            this.fetchAllWorkspaceUsers(),
-            this.fetchAllWorkspaceUserGroups(),
-        ]);
+        _target: IObjectPermissionsObject | undefined,
+        options: IAvailableAssigneesQueryOptions,
+    ): Promise<IAvailableAssigneesPage> {
+        // One page of the workspace user or user group listing, searched on the server.
+        // Admins aren't filtered: the listing endpoints don't expose role information.
+        const page = options.page ?? 0;
+        const size = ASSIGNEES_PAGE_SIZE;
+        const name = options.search?.trim() || undefined;
 
-        return [
-            ...users
-                .filter((u) => u.id !== currentUserId)
-                .map((u) => convertUserAssignee(workspaceUserToAssignee(u))),
-            ...userGroups.map((g) => convertUserGroupAssignee(workspaceUserGroupToAssignee(g))),
-        ];
-    }
-
-    private fetchAllWorkspaceUsers(): Promise<WorkspaceUser[]> {
-        return fetchAllPages((page) =>
-            this.authCall((client) =>
-                ActionsApi_ListWorkspaceUsers(client.axios, client.basePath, {
-                    workspaceId: this.workspace,
-                    page,
-                    size: PAGE_SIZE,
-                }).then((result) => ({ items: result.data.users, totalCount: result.data.totalCount })),
-            ),
-        );
-    }
-
-    private fetchAllWorkspaceUserGroups(): Promise<WorkspaceUserGroup[]> {
-        return fetchAllPages((page) =>
-            this.authCall((client) =>
+        if (options.type === "group") {
+            const result = await this.authCall((client) =>
                 ActionsApi_ListWorkspaceUserGroups(client.axios, client.basePath, {
                     workspaceId: this.workspace,
                     page,
-                    size: PAGE_SIZE,
-                }).then((result) => ({
-                    items: result.data.userGroups,
-                    totalCount: result.data.totalCount,
-                })),
-            ),
+                    size,
+                    ...(name ? { name } : {}),
+                }).then((response) => response.data),
+            );
+            return {
+                items: result.userGroups.map((g) =>
+                    convertUserGroupAssignee(workspaceUserGroupToAssignee(g)),
+                ),
+                hasNextPage: page * size + result.userGroups.length < result.totalCount,
+            };
+        }
+
+        const [{ userId: currentUserId }, result] = await this.authCall((client, context) =>
+            Promise.all([
+                context.getPrincipal(),
+                ActionsApi_ListWorkspaceUsers(client.axios, client.basePath, {
+                    workspaceId: this.workspace,
+                    page,
+                    size,
+                    ...(name ? { name } : {}),
+                }).then((response) => response.data),
+            ]),
         );
+        return {
+            // The current user is removed after paging, so a page can hold one fewer item.
+            items: result.users
+                .filter((u) => u.id !== currentUserId)
+                .map((u) => convertUserAssignee(workspaceUserToAssignee(u))),
+            hasNextPage: page * size + result.users.length < result.totalCount,
+        };
     }
 }
-
-const fetchAllPages = async <T>(
-    fetchPage: (page: number) => Promise<{ items: T[]; totalCount: number }>,
-): Promise<T[]> => {
-    const first = await fetchPage(0);
-    const out = [...first.items];
-    const pageCount = Math.ceil(first.totalCount / PAGE_SIZE);
-    for (let page = 1; page < pageCount; page++) {
-        const next = await fetchPage(page);
-        out.push(...next.items);
-    }
-    return out;
-};
 
 const fetchPermissionsByKind = (
     client: ITigerClientBase,

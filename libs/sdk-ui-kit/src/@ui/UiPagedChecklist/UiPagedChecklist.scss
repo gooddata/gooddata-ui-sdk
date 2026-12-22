@@ -1,0 +1,89 @@
+// (C) 2026 GoodData Corporation
+
+@use "../../../styles/scss/variables";
+
+.gd-ui-kit-paged-checklist {
+    display: flex;
+    flex-direction: column;
+
+    &__tabs {
+        padding: 8px;
+        border-bottom: 1px solid variables.$gd-border-color;
+    }
+
+    // The virtual list owns its scroll container; this wrapper adds no scrollbar of its own.
+    &__list {
+        box-sizing: border-box;
+        padding: 5px 0;
+        overflow: hidden;
+    }
+
+    &__item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        font-size: 13px;
+        color: variables.$gd-color-text;
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+            background-color: var(--gd-palette-complementary-2, #ebeff4);
+        }
+    }
+
+    &__item-text {
+        flex: 1;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        min-width: 0;
+    }
+
+    // The label keeps its width next to the description; only the description shrinks.
+    // The 60 % cap applies only when a description follows, so a lone label can use the
+    // full row.
+    &__item-label {
+        flex: 0 0 auto;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        &:not(:only-child) {
+            max-width: 60%;
+        }
+    }
+
+    &__item-description {
+        flex: 1 1 auto;
+        min-width: 0;
+        color: variables.$gd-color-disabled;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__state {
+        padding: 16px;
+        text-align: center;
+        font-size: 12px;
+        color: variables.$gd-color-disabled;
+
+        &--fixedHeight {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 8px;
+        border-top: 1px solid variables.$gd-border-color;
+    }
+}

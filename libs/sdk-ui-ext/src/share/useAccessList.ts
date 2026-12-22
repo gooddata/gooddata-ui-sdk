@@ -18,7 +18,14 @@ import {
     useCancelablePromise,
     useWorkspaceStrict,
 } from "@gooddata/sdk-ui";
-import { type GeneralAccessValue, type IUiGranteeAsyncOptions, useToastMessage } from "@gooddata/sdk-ui-kit";
+import {
+    type GeneralAccessValue,
+    type GranteeAvatarKind,
+    type IUiGranteeAsyncOption,
+    type IUiGranteeAsyncPage,
+    type UiGranteeAsyncPageLoader,
+    useToastMessage,
+} from "@gooddata/sdk-ui-kit";
 
 import {
     composeEffectiveWorkspaceAccess,
@@ -29,7 +36,6 @@ import {
 import { objectShareMessages } from "./messages.js";
 import {
     assigneeIdentityFacts,
-    assigneeMatchesQuery,
     granteeId,
     granteesFromAccessList,
     mergeGrantees,
@@ -109,8 +115,10 @@ export interface IAccessList {
 
     /** Write a grant change to the backend and toast. False on failure; no refetch. */
     commit: (mutate: IGranularAccessGrantee[], successMessage: { id: string }) => Promise<boolean>;
-    /** Picker loader — available assignees filtered by query, excluding already-granted ones. */
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    /** Picker loader — one page of available assignees, searched on the backend. */
+    loadGranteePage: UiGranteeAsyncPageLoader;
+    /** Ids of grantees the picker does not offer, because they are already granted. */
+    grantedIds: ReadonlySet<string>;
 
     /**
      * Overlay a freshly picked grantee as a pending added row. Applied synchronously,
@@ -388,44 +396,36 @@ export function useAccessList(
     // on one id, and the settle/fail finalizers act on the id's current overlay
     // entry, not the write that started them. A settled removal drops out of the
     // merged view, so the id becomes offerable exactly when the revoke has landed.
-    const excludedIds = useMemo(() => new Set(grantees.map((g) => g.id)), [grantees]);
+    const grantedIds = useMemo(() => new Set(grantees.map((g) => g.id)), [grantees]);
 
+    // One page of users or of groups for the add-grantee picker, searched on the backend.
     // Each option carries its backend `ref` so the add flow grants against the exact ref.
-    const loadOptions = useCallback(
-        async (search: string): Promise<IUiGranteeAsyncOptions> => {
+    const loadGranteePage = useCallback(
+        async (kind: GranteeAvatarKind, search: string, page: number): Promise<IUiGranteeAsyncPage> => {
             // Candidates are the workspace's, so a draft needs no target to list them.
             if (!target && !draft) {
-                return { groups: [], users: [] };
+                return { options: [], hasNextPage: false };
             }
-            const assignees = await backend
+            const result = await backend
                 .workspace(workspace)
                 .objectPermissions()
-                .getAvailableAssignees(target);
-            const query = search.trim().toLowerCase();
+                .getAvailableAssignees(target, { type: kind, search, page });
 
-            const users: IUiGranteeAsyncOptions["users"] = [];
-            const groups: IUiGranteeAsyncOptions["groups"] = [];
-            for (const assignee of assignees) {
-                const kind = assignee.type === "user" ? "user" : "group";
+            const options = result.items.map((assignee): IUiGranteeAsyncOption => {
                 const id = granteeId(kind, assignee.ref);
-                if (excludedIds.has(id) || !assigneeMatchesQuery(assignee, query)) {
-                    continue;
-                }
-                if (assignee.type === "user") {
-                    users.push({
-                        id,
-                        ref: assignee.ref,
-                        kind: "user",
-                        // Same name → email → id fallback the grantee rows use.
-                        ...userDisplayPair(assigneeIdentityFacts(assignee), objRefToString(assignee.ref)),
-                    });
-                } else {
-                    groups.push({ id, ref: assignee.ref, kind: "group", name: assignee.name });
-                }
-            }
-            return { users, groups };
+                return assignee.type === "user"
+                    ? {
+                          id,
+                          ref: assignee.ref,
+                          kind: "user",
+                          // Same name → email → id fallback the grantee rows use.
+                          ...userDisplayPair(assigneeIdentityFacts(assignee), objRefToString(assignee.ref)),
+                      }
+                    : { id, ref: assignee.ref, kind: "group", name: assignee.name };
+            });
+            return { options, hasNextPage: result.hasNextPage };
         },
-        [backend, workspace, target, excludedIds, draft],
+        [backend, workspace, target, draft],
     );
 
     const applyGranteeAdd = useCallback((grantee: IObjectShareGrantee) => {
@@ -552,7 +552,8 @@ export function useAccessList(
         status,
         loadError,
         commit,
-        loadOptions,
+        loadGranteePage,
+        grantedIds,
         applyGranteeAdd,
         applyGranteeLevel,
         applyGranteeLock,

@@ -2,10 +2,7 @@
 
 import { useCallback } from "react";
 
-import {
-    type IUiGranteeAsyncOption,
-    type IUiPickedGrantee,
-} from "../UiGranteeAsyncPicker/UiGranteeAsyncPicker.js";
+import { type IUiGranteeAsyncOption, type IUiPickedGrantee } from "../UiGranteeAsyncPicker/types.js";
 import { type PermissionMenuLevel } from "../UiPermissionMenu/UiPermissionMenu.js";
 
 /**
@@ -27,8 +24,8 @@ export interface IUseGranteeSelectionOptions {
  * @internal
  */
 export interface IUseGranteeSelectionResult {
-    /** Pick a grantee from the picker — no-op if already in the list. */
-    select: (option: IUiGranteeAsyncOption) => void;
+    /** Add grantees checked in the picker; ones already in the list are skipped. */
+    add: (options: ReadonlyArray<IUiGranteeAsyncOption>) => void;
     /** Change a row's permission level. */
     changePermission: (grantee: IUiPickedGrantee, next: PermissionMenuLevel) => void;
     /** Change a row's label scope. */
@@ -48,17 +45,18 @@ export function useGranteeSelection({
     onSelectedGranteesChange,
     initialPermissionLevel = "VIEW",
 }: IUseGranteeSelectionOptions): IUseGranteeSelectionResult {
-    const select = useCallback(
-        (option: IUiGranteeAsyncOption) => {
-            // The picker already filters out picked ids, but a quick double-click
-            // can land a second select call before the parent re-renders — guard
-            // against the duplicate row here.
-            if (selectedGrantees.some((g) => g.id === option.id)) {
+    const add = useCallback(
+        (options: ReadonlyArray<IUiGranteeAsyncOption>) => {
+            // The picker already hides picked ids, but a quick double-click can land a
+            // second Add before the parent re-renders — guard against duplicate rows here.
+            const pickedIds = new Set(selectedGrantees.map((g) => g.id));
+            const added = options.filter((option) => !pickedIds.has(option.id));
+            if (added.length === 0) {
                 return;
             }
             onSelectedGranteesChange([
                 ...selectedGrantees,
-                { ...option, permissionLevel: initialPermissionLevel },
+                ...added.map((option) => ({ ...option, permissionLevel: initialPermissionLevel })),
             ]);
         },
         [selectedGrantees, onSelectedGranteesChange, initialPermissionLevel],
@@ -89,5 +87,5 @@ export function useGranteeSelection({
         [selectedGrantees, onSelectedGranteesChange],
     );
 
-    return { select, changePermission, changeLabels, remove };
+    return { add, changePermission, changeLabels, remove };
 }

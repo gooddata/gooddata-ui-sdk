@@ -405,6 +405,10 @@
         margin-bottom: var(--gd-spacing-20px);
     }
 
+    &__title--wrapping {
+        flex-wrap: wrap;
+    }
+
     &__title-text,
     &__title-icon,
     &__title-search,

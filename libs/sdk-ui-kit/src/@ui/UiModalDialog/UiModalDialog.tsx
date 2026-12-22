@@ -9,6 +9,7 @@ import {
     createContext,
     useCallback,
     useContext,
+    useEffect,
     useId,
     useMemo,
     useRef,
@@ -190,6 +191,42 @@ function getCardStyle(
     return isResponsive ? ({ "--modal-dialog-width": `${width}px` } as CSSProperties) : { width };
 }
 
+const CARD_SELECTOR = ".gd-ui-kit-modal-dialog__card";
+const returnTargetsByCard = new WeakMap<Element, HTMLElement[]>();
+
+// The control that opened the popup (e.g. a menu) that contains the element: it has `aria-controls` with the id
+// of the popup or of one of its ancestors.
+function findPopupTrigger(element: HTMLElement): HTMLElement | null {
+    let node: Element | null = element.closest("[id]");
+    while (node) {
+        const popup = node;
+        // A registered dialog card is a boundary: its recorded targets know the real opener.
+        if (returnTargetsByCard.has(popup)) {
+            return null;
+        }
+        const trigger = Array.from(document.querySelectorAll<HTMLElement>("[aria-controls]")).find(
+            (candidate) =>
+                !popup.contains(candidate) &&
+                (candidate.getAttribute("aria-controls") ?? "").split(/\s+/).includes(popup.id),
+        );
+        if (trigger) {
+            return trigger;
+        }
+        node = popup.parentElement?.closest("[id]") ?? null;
+    }
+    return null;
+}
+
+function collectReturnTargets(element: HTMLElement, visited: Set<HTMLElement> = new Set()): HTMLElement[] {
+    visited.add(element);
+    const trigger = findPopupTrigger(element);
+    if (trigger && !visited.has(trigger)) {
+        return [element, ...collectReturnTargets(trigger, visited)];
+    }
+    const card = element.closest(CARD_SELECTOR);
+    return [element, ...(card ? (returnTargetsByCard.get(card) ?? []) : [])];
+}
+
 /**
  * Inner body — only mounted while the modal is open so the z-index slot is
  * reserved for the open lifetime only. Splitting this out matters because
@@ -271,10 +308,29 @@ function OpenModalDialog({
     // effect, after React has already focused an `autoFocus` child of the card while committing it, so it
     // would note that child and lose the focus to <body> when the card unmounts. The element focused when the
     // dialog first renders is the one that opened it.
-    const [openerRef] = useState(() => {
+    // The list holds fallbacks for an opener that is removed while the dialog is open.
+    const [returnFocus] = useState(() => {
         const focused = document.activeElement;
-        return { current: focused instanceof HTMLElement && focused !== document.body ? focused : null };
+        const targets =
+            focused instanceof HTMLElement && focused !== document.body ? collectReturnTargets(focused) : [];
+        const ref: RefObject<HTMLElement | null> = {
+            get current() {
+                return targets.find((target) => target.isConnected) ?? null;
+            },
+        };
+        return { targets, ref };
     });
+
+    // Dialogs opened from inside this one (e.g. a sibling dialog) can fall back to this dialog's opener.
+    useEffect(() => {
+        if (!card) {
+            return undefined;
+        }
+        returnTargetsByCard.set(card, returnFocus.targets);
+        return () => {
+            returnTargetsByCard.delete(card);
+        };
+    }, [card, returnFocus]);
 
     const dismiss = useDismiss(context, {
         enabled: closeOnOutsideClick,
@@ -378,7 +434,7 @@ function OpenModalDialog({
                         context={context}
                         initialFocus={initialFocus ?? initialFocusTarget}
                         getInsideElements={getInsideElements}
-                        returnFocus={openerRef.current ? openerRef : true}
+                        returnFocus={returnFocus.targets.length > 0 ? returnFocus.ref : true}
                     >
                         <div
                             ref={setFloatingRef}

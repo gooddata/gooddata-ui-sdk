@@ -5,11 +5,8 @@ import { useIntl } from "react-intl";
 import { commonDialogMessages, olpAddGranteeDialogMessages } from "../../locales.js";
 import { bem } from "../@utils/bem.js";
 import { UiButton } from "../UiButton/UiButton.js";
-import {
-    type IUiGranteeAsyncOptions,
-    type IUiPickedGrantee,
-    UiGranteeAsyncPicker,
-} from "../UiGranteeAsyncPicker/UiGranteeAsyncPicker.js";
+import { type IUiPickedGrantee, type UiGranteeAsyncPageLoader } from "../UiGranteeAsyncPicker/types.js";
+import { UiGranteeAsyncPicker } from "../UiGranteeAsyncPicker/UiGranteeAsyncPicker.js";
 import { UiIconButton } from "../UiIconButton/UiIconButton.js";
 import { type IUiLabelsChecklistItem } from "../UiLabelsChecklist/UiLabelsChecklist.js";
 import { UiDialogFooter } from "../UiModalDialog/UiDialogFooter.js";
@@ -24,8 +21,8 @@ const { b } = bem("gd-ui-kit-add-grantee-dialog");
  * @internal
  */
 export interface IUiAddGranteeDialogCardProps {
-    /** Loader passed straight through to the embedded `UiGranteeAsyncPicker`. */
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    /** Page loader passed straight through to the embedded `UiGranteeAsyncPicker`. */
+    loadPage: UiGranteeAsyncPageLoader;
     /**
      * Levels each picked grantee's menu renders disabled — the caller cannot grant a
      * level they do not hold themselves. Passed through to the picker.
@@ -38,6 +35,11 @@ export interface IUiAddGranteeDialogCardProps {
      * row state from it and emits the next list via `onSelectedGranteesChange`.
      */
     selectedGrantees: ReadonlyArray<IUiPickedGrantee>;
+    /**
+     * Ids of grantees the picker does not offer, for example the ones that already have
+     * access. Passed through to the picker.
+     */
+    hiddenGranteeIds?: ReadonlySet<string>;
     /**
      * Fires with the next list when the user picks a grantee, changes a row's
      * permission level, or removes a row. Consumers store the result in their
@@ -87,10 +89,11 @@ export interface IUiAddGranteeDialogCardProps {
  * @internal
  */
 export function UiAddGranteeDialogCard({
-    loadOptions,
+    loadPage,
     disabledLevels,
     disabledTooltip,
     selectedGrantees,
+    hiddenGranteeIds,
     onSelectedGranteesChange,
     initialPermissionLevel = "VIEW",
     labels,
@@ -106,7 +109,7 @@ export function UiAddGranteeDialogCard({
     const dialogTitle = intl.formatMessage(olpAddGranteeDialogMessages.title);
     const backButton = (
         <UiIconButton
-            icon="chevronLeft"
+            icon="navigateLeft"
             variant="secondary"
             size="small"
             onClick={onBack}
@@ -114,7 +117,7 @@ export function UiAddGranteeDialogCard({
         />
     );
 
-    const { select, changePermission, changeLabels, remove } = useGranteeSelection({
+    const { add, changePermission, changeLabels, remove } = useGranteeSelection({
         selectedGrantees,
         onSelectedGranteesChange,
         initialPermissionLevel,
@@ -126,11 +129,12 @@ export function UiAddGranteeDialogCard({
 
             <UiGranteeAsyncPicker
                 accessibilityConfig={{ ariaLabel: dialogTitle }}
-                loadOptions={loadOptions}
+                loadPage={loadPage}
                 disabledLevels={disabledLevels}
                 disabledTooltip={disabledTooltip}
                 selectedGrantees={selectedGrantees}
-                onSelect={select}
+                hiddenGranteeIds={hiddenGranteeIds}
+                onAdd={add}
                 onPermissionChange={changePermission}
                 labels={labels}
                 onLabelsChange={changeLabels}

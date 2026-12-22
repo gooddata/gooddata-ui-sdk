@@ -1,5 +1,6 @@
 // (C) 2020-2026 GoodData Corporation
 
+import { type JsonApiUserSettingInAttributesTypeEnum } from "@gooddata/api-client-tiger";
 import { ActionsApi_ResolveAllSettingsWithoutWorkspace } from "@gooddata/api-client-tiger/endpoints/actions";
 import {
     EntitiesApi_CreateEntityUserSettings,
@@ -97,7 +98,11 @@ export class TigerUserSettingsService
         });
     }
 
-    protected override async updateSetting(type: TigerSettingsType, id: string, content: any): Promise<any> {
+    protected override async updateSetting(
+        type: JsonApiUserSettingInAttributesTypeEnum,
+        id: string,
+        content: any,
+    ): Promise<any> {
         const result = await this.authCall(async (client) => {
             const profile = await ProfileApi_GetCurrent(client.axios);
             return EntitiesApi_UpdateEntityUserSettings(client.axios, client.basePath, {
@@ -119,7 +124,11 @@ export class TigerUserSettingsService
         return result;
     }
 
-    protected override async createSetting(type: TigerSettingsType, id: string, content: any): Promise<any> {
+    protected override async createSetting(
+        type: JsonApiUserSettingInAttributesTypeEnum,
+        id: string,
+        content: any,
+    ): Promise<any> {
         const result = await this.authCall(async (client) => {
             const profile = await ProfileApi_GetCurrent(client.axios);
             return EntitiesApi_CreateEntityUserSettings(client.axios, client.basePath, {

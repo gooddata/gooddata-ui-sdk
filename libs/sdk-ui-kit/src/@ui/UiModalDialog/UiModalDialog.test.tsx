@@ -252,4 +252,141 @@ describe("UiModalDialog", () => {
         expect(screen.queryByText("keep")).not.toBeInTheDocument();
         await waitFor(() => expect(opener).toHaveFocus());
     });
+
+    it("returns the focus to the opener of the previous dialog when a chained dialog closes", async () => {
+        function Chain() {
+            const [state, setState] = useState<"none" | "main" | "add">("none");
+            return (
+                <>
+                    <button onClick={() => setState("main")}>open</button>
+                    <UiModalDialog isOpen={state === "main"} onClose={() => setState("none")}>
+                        <button onClick={() => setState("add")}>add</button>
+                    </UiModalDialog>
+                    <UiModalDialog isOpen={state === "add"} onClose={() => setState("none")}>
+                        <button>grantee</button>
+                    </UiModalDialog>
+                </>
+            );
+        }
+        render(<Chain />);
+        const opener = screen.getByText("open");
+        opener.focus();
+        fireEvent.click(opener);
+        await waitFor(() => expect(screen.getByText("add")).toHaveFocus());
+        screen.getByText("add").focus();
+        fireEvent.click(screen.getByText("add"));
+        await waitFor(() => expect(screen.getByText("grantee")).toHaveFocus());
+
+        fireEvent.keyDown(screen.getByText("grantee"), { key: "Escape" });
+
+        await waitFor(() => expect(screen.queryByText("grantee")).not.toBeInTheDocument());
+        await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it("keeps the actual opener of the previous dialog when several controls share its aria-controls", async () => {
+        function Chain() {
+            const [state, setState] = useState<"none" | "main" | "add">("none");
+            return (
+                <>
+                    <button aria-controls="main">other</button>
+                    <button aria-controls="main" onClick={() => setState("main")}>
+                        open
+                    </button>
+                    <UiModalDialog id="main" isOpen={state === "main"} onClose={() => setState("none")}>
+                        <button onClick={() => setState("add")}>add</button>
+                    </UiModalDialog>
+                    <UiModalDialog isOpen={state === "add"} onClose={() => setState("none")}>
+                        <button>grantee</button>
+                    </UiModalDialog>
+                </>
+            );
+        }
+        render(<Chain />);
+        const opener = screen.getByText("open");
+        opener.focus();
+        fireEvent.click(opener);
+        await waitFor(() => expect(screen.getByText("add")).toHaveFocus());
+        screen.getByText("add").focus();
+        fireEvent.click(screen.getByText("add"));
+        await waitFor(() => expect(screen.getByText("grantee")).toHaveFocus());
+
+        fireEvent.keyDown(screen.getByText("grantee"), { key: "Escape" });
+
+        await waitFor(() => expect(screen.queryByText("grantee")).not.toBeInTheDocument());
+        await waitFor(() => expect(opener).toHaveFocus());
+    });
+
+    it("returns the focus to the menu trigger when the menu item that opened it is removed", async () => {
+        function MenuOpener() {
+            const [menuOpen, setMenuOpen] = useState(false);
+            const [dialogOpen, setDialogOpen] = useState(false);
+            return (
+                <>
+                    <button
+                        aria-controls={menuOpen ? "menu-popup" : undefined}
+                        onClick={() => setMenuOpen(true)}
+                    >
+                        trigger
+                    </button>
+                    {menuOpen ? (
+                        <div id="menu-popup">
+                            <button
+                                onClick={() => {
+                                    setMenuOpen(false);
+                                    setDialogOpen(true);
+                                }}
+                            >
+                                item
+                            </button>
+                        </div>
+                    ) : null}
+                    <UiModalDialog isOpen={dialogOpen} onClose={() => setDialogOpen(false)}>
+                        <button>inside</button>
+                    </UiModalDialog>
+                </>
+            );
+        }
+        render(<MenuOpener />);
+        const trigger = screen.getByText("trigger");
+        trigger.focus();
+        fireEvent.click(trigger);
+        screen.getByText("item").focus();
+        fireEvent.click(screen.getByText("item"));
+        await waitFor(() => expect(screen.getByText("inside")).toHaveFocus());
+
+        fireEvent.keyDown(screen.getByText("inside"), { key: "Escape" });
+
+        await waitFor(() => expect(screen.queryByText("inside")).not.toBeInTheDocument());
+        await waitFor(() => expect(trigger).toHaveFocus());
+    });
+
+    it("opens when the controls of two panels reference each other", async () => {
+        function Cyclic() {
+            const [dialogOpen, setDialogOpen] = useState(false);
+            return (
+                <>
+                    <div id="step-a">
+                        <button aria-controls="step-b">next</button>
+                        <button onClick={() => setDialogOpen(true)}>delete</button>
+                    </div>
+                    <div id="step-b">
+                        <button aria-controls="step-a">back</button>
+                    </div>
+                    <UiModalDialog isOpen={dialogOpen} onClose={() => setDialogOpen(false)}>
+                        <button>inside</button>
+                    </UiModalDialog>
+                </>
+            );
+        }
+        render(<Cyclic />);
+        const del = screen.getByText("delete");
+        del.focus();
+        fireEvent.click(del);
+        await waitFor(() => expect(screen.getByText("inside")).toHaveFocus());
+
+        fireEvent.keyDown(screen.getByText("inside"), { key: "Escape" });
+
+        await waitFor(() => expect(screen.queryByText("inside")).not.toBeInTheDocument());
+        await waitFor(() => expect(del).toHaveFocus());
+    });
 });

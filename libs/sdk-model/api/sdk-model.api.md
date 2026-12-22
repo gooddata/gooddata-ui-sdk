@@ -755,6 +755,12 @@ export type DeclarativeGrainType = "attribute" | "date";
 export type DeclarativeLabelValueType = "TEXT" | "HYPERLINK" | "GEO" | "GEO_LONGITUDE" | "GEO_LATITUDE" | "GEO_AREA" | "GEO_ICON" | "IMAGE" | "HYPERLOGLOG";
 
 // @alpha
+export type DeclarativeLdmObjectPermission = IDeclarativeLdmObjectPermissionForAssignee | IDeclarativeLdmObjectPermissionForAssigneeRule;
+
+// @alpha
+export type DeclarativeLdmObjectPermissionName = "EDIT" | "SHARE" | "VIEW";
+
+// @alpha
 export const DEFAULT_ABSOLUTE_DATE_FILTER_GRANULARITIES: DateFilterGranularity[];
 
 // @alpha
@@ -3272,6 +3278,8 @@ export interface IDeclarativeAttribute {
     // (undocumented)
     nullValue?: string;
     // (undocumented)
+    permissions?: DeclarativeLdmObjectPermission[] | null;
+    // (undocumented)
     sortColumn?: string;
     // (undocumented)
     sortDirection?: DeclarativeAttributeSortDirection;
@@ -3442,6 +3450,8 @@ export interface IDeclarativeFact {
     // (undocumented)
     nullValue?: string;
     // (undocumented)
+    permissions?: DeclarativeLdmObjectPermission[] | null;
+    // (undocumented)
     sourceColumn?: string;
     // (undocumented)
     sourceColumnDataType?: DeclarativeColumnDataType;
@@ -3508,6 +3518,8 @@ export interface IDeclarativeLabel {
     // (undocumented)
     nullValue?: string;
     // (undocumented)
+    permissions?: DeclarativeLdmObjectPermission[] | null;
+    // (undocumented)
     sourceColumn?: string;
     // (undocumented)
     sourceColumnDataType?: DeclarativeColumnDataType;
@@ -3538,7 +3550,37 @@ export interface IDeclarativeLabelTranslation {
 }
 
 // @alpha
+export interface IDeclarativeLdmObjectExtension {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    permissions: DeclarativeLdmObjectPermission[];
+}
+
+// @alpha
+export interface IDeclarativeLdmObjectPermissionForAssignee {
+    // (undocumented)
+    assignee: {
+        id: string;
+        type: "user" | "userGroup";
+    };
+    // (undocumented)
+    name: DeclarativeLdmObjectPermissionName;
+}
+
+// @alpha
+export interface IDeclarativeLdmObjectPermissionForAssigneeRule {
+    // (undocumented)
+    assigneeRule: {
+        type: "allWorkspaceUsers";
+    };
+    // (undocumented)
+    name: DeclarativeLdmObjectPermissionName;
+}
+
+// @alpha
 export interface IDeclarativeLogicalModel {
+    attributeExtensions?: IDeclarativeLdmObjectExtension[];
     calendars?: {
         [id: string]: IDeclarativeCalendar;
     };
@@ -3546,6 +3588,8 @@ export interface IDeclarativeLogicalModel {
     // (undocumented)
     datasets?: IDeclarativeDataset[];
     dateInstances?: IDeclarativeDateDataset[];
+    factExtensions?: IDeclarativeLdmObjectExtension[];
+    labelExtensions?: IDeclarativeLdmObjectExtension[];
 }
 
 // @alpha

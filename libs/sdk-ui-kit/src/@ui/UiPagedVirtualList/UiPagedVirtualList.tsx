@@ -121,6 +121,8 @@ export interface IUiPagedVirtualListImperativeHandle<T> {
      * Scrolls the item at the index into view with the smallest movement, and loads the next page when needed.
      */
     scrollIndexIntoView?: (index: number) => void;
+    /** Moves focus to the list, when it is focusable. */
+    focus: () => void;
 }
 
 function UiPagedVirtualListNotWrapped<T>(
@@ -176,7 +178,10 @@ function UiPagedVirtualListNotWrapped<T>(
         scrollToIndexWithPagination,
     } = useVirtualList(props);
 
+    const listRef = useRef<HTMLElement | null>(null);
+
     useImperativeHandle(ref, () => ({
+        focus: () => listRef.current?.focus(),
         scrollToItem: (item: T) => {
             const itemIndex = items?.findIndex((i) => i === item) ?? -1;
             if (itemIndex >= 0) {
@@ -293,6 +298,9 @@ function UiPagedVirtualListNotWrapped<T>(
                 aria-activedescendant={undefined}
             >
                 <ListElement
+                    ref={(element: HTMLElement | null) => {
+                        listRef.current = element;
+                    }}
                     className={e("list")}
                     style={{
                         height: `${rowVirtualizer.getTotalSize()}px`,

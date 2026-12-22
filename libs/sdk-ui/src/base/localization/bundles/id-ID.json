@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Batal",
     "table.filter.error.tooLarge": "<strong>Error:</strong> Pilihan di seluruh filter terlalu besar — batalkan pilihan beberapa nilai dan coba lagi.",
     "table.header.ariaLabel": "Header",
+    "table.row.openHint": "Tekan Enter untuk membuka detail",
     "table.header.checkbox.ariaLabel": "Pilih tindakan",
     "table.header.menu.ariaLabel": "Tindakan",
     "table.bulkActions.chooseAction": "Pilih tindakan...",

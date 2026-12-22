@@ -1037,7 +1037,7 @@ export interface AutomationDashboardTabularExportRequestV2 {
     'format': AutomationDashboardTabularExportRequestV2FormatEnum;
     'settings'?: AutomationDashboardExportSettings;
     /**
-     * List of widget identifiers to be exported. Note that only one widget is currently supported.
+     * List of widget identifiers to be exported. An empty list exports the whole dashboard. Duplicate identifiers are ignored. PDF format supports one widget only.
      */
     'widgetIds'?: Array<string>;
 }
