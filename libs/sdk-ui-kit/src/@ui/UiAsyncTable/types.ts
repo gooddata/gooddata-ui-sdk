@@ -252,6 +252,10 @@ export interface IUiAsyncTableTitleProps {
     onSearch?: (search: string) => void;
     actions: Array<IUiAsyncTableTitleAction>;
     scrollToStart: () => void;
+    /**
+     * Moves the search and the actions onto further rows when the title's row is too narrow for them.
+     */
+    isWrapping?: boolean;
 }
 
 /**

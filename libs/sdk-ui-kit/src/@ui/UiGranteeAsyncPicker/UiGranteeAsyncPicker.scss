@@ -7,6 +7,12 @@
         display: flex;
         flex-direction: column;
         gap: var(--gd-spacing-5px);
+
+        // The popover anchor wrapper fits its content by default; the search field spans
+        // the whole picker, so the wrapper must too.
+        > .gd-ui-kit-tooltip__anchor {
+            width: 100%;
+        }
     }
 
     &__empty-state {
@@ -31,4 +37,20 @@
     &__picked-item {
         display: block;
     }
+}
+
+// Search field that opens the grantee popover and filters its lists. It spans the
+// whole width of the picker, and the popover takes the same width.
+.gd-ui-kit-grantee-async-picker__search {
+    width: 100%;
+
+    &--isOpen .gd-ui-kit-text-input__field {
+        outline-style: solid;
+    }
+}
+
+// The popover is portalled out of the picker root, so its rules are not nested in it.
+.gd-ui-kit-grantee-async-picker__popover {
+    display: flex;
+    flex-direction: column;
 }

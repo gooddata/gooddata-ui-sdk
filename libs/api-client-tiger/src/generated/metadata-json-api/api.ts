@@ -1646,7 +1646,7 @@ export interface DashboardTabularExportRequestV2 {
     'format': DashboardTabularExportRequestV2FormatEnum;
     'settings'?: DashboardExportSettings;
     /**
-     * List of widget identifiers to be exported. Note that only one widget is currently supported.
+     * List of widget identifiers to be exported. An empty list exports the whole dashboard. Duplicate identifiers are ignored. PDF format supports one widget only.
      */
     'widgetIds'?: Array<string>;
 }
@@ -2036,6 +2036,10 @@ export interface DeclarativeAnalyticsLayer {
      */
     'catalogCollections'?: Array<DeclarativeCatalogCollection>;
     /**
+     * A list of computed attribute permissions assigned to a related computed attribute.
+     */
+    'computedAttributeExtensions'?: Array<DeclarativeComputedAttributeExtension>;
+    /**
      * A list of computed attributes available in the model.
      */
     'computedAttributes'?: Array<DeclarativeComputedAttribute>;
@@ -2137,6 +2141,10 @@ export interface DeclarativeAttribute {
      */
     'nullValue'?: string;
     /**
+     * A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.
+     */
+    'permissions'?: Array<DeclarativeAttributePermissionsInner> | null;
+    /**
      * Attribute sort column.
      */
     'sortColumn'?: string;
@@ -2164,6 +2172,22 @@ export interface DeclarativeAttribute {
 
 export type DeclarativeAttributeSortDirectionEnum = 'ASC' | 'DESC';
 export type DeclarativeAttributeSourceColumnDataTypeEnum = 'INT' | 'STRING' | 'DATE' | 'NUMERIC' | 'TIMESTAMP' | 'TIMESTAMP_TZ' | 'BOOLEAN' | 'HLL';
+
+export interface DeclarativeAttributeExtension {
+    /**
+     * Attribute ID.
+     */
+    'id': string;
+    /**
+     * A list of permissions.
+     */
+    'permissions': Array<DeclarativeAttributeExtensionPermissionsInner>;
+}
+
+/**
+ * @type DeclarativeAttributeExtensionPermissionsInner
+ */
+export type DeclarativeAttributeExtensionPermissionsInner = DeclarativeAttributePermissionForAssignee | DeclarativeAttributePermissionForAssigneeRule;
 
 export interface DeclarativeAttributeHierarchy {
     /**
@@ -2197,6 +2221,49 @@ export interface DeclarativeAttributeHierarchy {
      */
     'title': string;
 }
+
+/**
+ * Attribute permission.
+ */
+export interface DeclarativeAttributePermissionAssignment {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeAttributePermissionAssignmentNameEnum;
+}
+
+export type DeclarativeAttributePermissionAssignmentNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Attribute permission for an assignee.
+ */
+export interface DeclarativeAttributePermissionForAssignee {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeAttributePermissionForAssigneeNameEnum;
+    'assignee': AssigneeIdentifier;
+}
+
+export type DeclarativeAttributePermissionForAssigneeNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Attribute permission for a collection of assignees identified by a rule.
+ */
+export interface DeclarativeAttributePermissionForAssigneeRule {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeAttributePermissionForAssigneeRuleNameEnum;
+    'assigneeRule': AssigneeRule;
+}
+
+export type DeclarativeAttributePermissionForAssigneeRuleNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * @type DeclarativeAttributePermissionsInner
+ */
+export type DeclarativeAttributePermissionsInner = DeclarativeAttributePermissionForAssignee | DeclarativeAttributePermissionForAssigneeRule;
 
 export interface DeclarativeAutomation {
     'alert'?: AutomationAlert;
@@ -2465,6 +2532,10 @@ export interface DeclarativeComputedAttribute {
      */
     'nullValue'?: string;
     /**
+     * A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.
+     */
+    'permissions'?: Array<DeclarativeComputedAttributePermissionsInner> | null;
+    /**
      * A list of tags.
      */
     'tags'?: Array<string>;
@@ -2498,6 +2569,65 @@ export interface DeclarativeComputedAttributeContent {
 }
 
 export type DeclarativeComputedAttributeContentMetricTypeEnum = 'UNSPECIFIED' | 'CURRENCY';
+
+export interface DeclarativeComputedAttributeExtension {
+    /**
+     * Computed attribute ID.
+     */
+    'id': string;
+    /**
+     * A list of permissions.
+     */
+    'permissions': Array<DeclarativeComputedAttributeExtensionPermissionsInner>;
+}
+
+/**
+ * @type DeclarativeComputedAttributeExtensionPermissionsInner
+ */
+export type DeclarativeComputedAttributeExtensionPermissionsInner = DeclarativeComputedAttributePermissionForAssignee | DeclarativeComputedAttributePermissionForAssigneeRule;
+
+/**
+ * Computed attribute permission.
+ */
+export interface DeclarativeComputedAttributePermissionAssignment {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeComputedAttributePermissionAssignmentNameEnum;
+}
+
+export type DeclarativeComputedAttributePermissionAssignmentNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Computed attribute permission for an assignee.
+ */
+export interface DeclarativeComputedAttributePermissionForAssignee {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeComputedAttributePermissionForAssigneeNameEnum;
+    'assignee': AssigneeIdentifier;
+}
+
+export type DeclarativeComputedAttributePermissionForAssigneeNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Computed attribute permission for a collection of assignees identified by a rule.
+ */
+export interface DeclarativeComputedAttributePermissionForAssigneeRule {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeComputedAttributePermissionForAssigneeRuleNameEnum;
+    'assigneeRule': AssigneeRule;
+}
+
+export type DeclarativeComputedAttributePermissionForAssigneeRuleNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * @type DeclarativeComputedAttributePermissionsInner
+ */
+export type DeclarativeComputedAttributePermissionsInner = DeclarativeComputedAttributePermissionForAssignee | DeclarativeComputedAttributePermissionForAssigneeRule;
 
 export interface DeclarativeCspDirective {
     'directive': string;
@@ -2908,6 +3038,10 @@ export interface DeclarativeFact {
      */
     'nullValue'?: string;
     /**
+     * A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them.
+     */
+    'permissions'?: Array<DeclarativeFactPermissionsInner> | null;
+    /**
      * A name of the source column in the table.
      */
     'sourceColumn'?: string;
@@ -2926,6 +3060,65 @@ export interface DeclarativeFact {
 }
 
 export type DeclarativeFactSourceColumnDataTypeEnum = 'INT' | 'STRING' | 'DATE' | 'NUMERIC' | 'TIMESTAMP' | 'TIMESTAMP_TZ' | 'BOOLEAN' | 'HLL';
+
+export interface DeclarativeFactExtension {
+    /**
+     * Fact ID.
+     */
+    'id': string;
+    /**
+     * A list of permissions.
+     */
+    'permissions': Array<DeclarativeFactExtensionPermissionsInner>;
+}
+
+/**
+ * @type DeclarativeFactExtensionPermissionsInner
+ */
+export type DeclarativeFactExtensionPermissionsInner = DeclarativeFactPermissionForAssignee | DeclarativeFactPermissionForAssigneeRule;
+
+/**
+ * Fact permission.
+ */
+export interface DeclarativeFactPermissionAssignment {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeFactPermissionAssignmentNameEnum;
+}
+
+export type DeclarativeFactPermissionAssignmentNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Fact permission for an assignee.
+ */
+export interface DeclarativeFactPermissionForAssignee {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeFactPermissionForAssigneeNameEnum;
+    'assignee': AssigneeIdentifier;
+}
+
+export type DeclarativeFactPermissionForAssigneeNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Fact permission for a collection of assignees identified by a rule.
+ */
+export interface DeclarativeFactPermissionForAssigneeRule {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeFactPermissionForAssigneeRuleNameEnum;
+    'assigneeRule': AssigneeRule;
+}
+
+export type DeclarativeFactPermissionForAssigneeRuleNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * @type DeclarativeFactPermissionsInner
+ */
+export type DeclarativeFactPermissionsInner = DeclarativeFactPermissionForAssignee | DeclarativeFactPermissionForAssigneeRule;
 
 export interface DeclarativeFilterContext {
     /**
@@ -3106,6 +3299,10 @@ export interface DeclarativeLabel {
      */
     'nullValue'?: string;
     /**
+     * A list of permissions. A PUT without this property keeps the existing permissions. An empty list removes all of them. A primary label takes the permissions of its attribute. A PUT rejects this property on a primary label.
+     */
+    'permissions'?: Array<DeclarativeLabelPermissionsInner> | null;
+    /**
      * A name of the source column in the table.
      */
     'sourceColumn'?: string;
@@ -3134,6 +3331,65 @@ export interface DeclarativeLabel {
 export type DeclarativeLabelSourceColumnDataTypeEnum = 'INT' | 'STRING' | 'DATE' | 'NUMERIC' | 'TIMESTAMP' | 'TIMESTAMP_TZ' | 'BOOLEAN' | 'HLL';
 export type DeclarativeLabelValueTypeEnum = 'TEXT' | 'HYPERLINK' | 'GEO' | 'GEO_LONGITUDE' | 'GEO_LATITUDE' | 'GEO_AREA' | 'GEO_ICON' | 'IMAGE' | 'HYPERLOGLOG';
 
+export interface DeclarativeLabelExtension {
+    /**
+     * Label ID.
+     */
+    'id': string;
+    /**
+     * A list of permissions.
+     */
+    'permissions': Array<DeclarativeLabelExtensionPermissionsInner>;
+}
+
+/**
+ * @type DeclarativeLabelExtensionPermissionsInner
+ */
+export type DeclarativeLabelExtensionPermissionsInner = DeclarativeLabelPermissionForAssignee | DeclarativeLabelPermissionForAssigneeRule;
+
+/**
+ * Label permission.
+ */
+export interface DeclarativeLabelPermissionAssignment {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeLabelPermissionAssignmentNameEnum;
+}
+
+export type DeclarativeLabelPermissionAssignmentNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Label permission for an assignee.
+ */
+export interface DeclarativeLabelPermissionForAssignee {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeLabelPermissionForAssigneeNameEnum;
+    'assignee': AssigneeIdentifier;
+}
+
+export type DeclarativeLabelPermissionForAssigneeNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * Label permission for a collection of assignees identified by a rule.
+ */
+export interface DeclarativeLabelPermissionForAssigneeRule {
+    /**
+     * Permission name.
+     */
+    'name': DeclarativeLabelPermissionForAssigneeRuleNameEnum;
+    'assigneeRule': AssigneeRule;
+}
+
+export type DeclarativeLabelPermissionForAssigneeRuleNameEnum = 'EDIT' | 'SHARE' | 'VIEW';
+
+/**
+ * @type DeclarativeLabelPermissionsInner
+ */
+export type DeclarativeLabelPermissionsInner = DeclarativeLabelPermissionForAssignee | DeclarativeLabelPermissionForAssigneeRule;
+
 /**
  * A label translation.
  */
@@ -3153,6 +3409,10 @@ export interface DeclarativeLabelTranslation {
  */
 export interface DeclarativeLdm {
     /**
+     * The permissions assigned to attributes defined in a parent workspace.
+     */
+    'attributeExtensions'?: Array<DeclarativeAttributeExtension>;
+    /**
      * Custom fiscal calendars keyed by calendar ID. Can be defined only in the root workspace.
      */
     'calendars'?: { [key: string]: DeclarativeCalendar; };
@@ -3168,6 +3428,14 @@ export interface DeclarativeLdm {
      * An array containing date-related datasets.
      */
     'dateInstances'?: Array<DeclarativeDateDataset>;
+    /**
+     * The permissions assigned to facts defined in a parent workspace.
+     */
+    'factExtensions'?: Array<DeclarativeFactExtension>;
+    /**
+     * The permissions assigned to labels defined in a parent workspace.
+     */
+    'labelExtensions'?: Array<DeclarativeLabelExtension>;
 }
 
 export interface DeclarativeMemoryItem {
@@ -3798,7 +4066,7 @@ export interface DeclarativeSetting {
     'type'?: DeclarativeSettingTypeEnum;
 }
 
-export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type DeclarativeSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 export interface DeclarativeSingleWorkspacePermission {
     'assignee': AssigneeIdentifier;
@@ -13521,7 +13789,7 @@ export interface JsonApiOrganizationSettingInAttributes {
     'type'?: JsonApiOrganizationSettingInAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type JsonApiOrganizationSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 export interface JsonApiOrganizationSettingInDocument {
     'data': JsonApiOrganizationSettingIn;
@@ -13552,7 +13820,7 @@ export interface JsonApiOrganizationSettingOutAttributes {
     'type'?: JsonApiOrganizationSettingOutAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type JsonApiOrganizationSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 export interface JsonApiOrganizationSettingOutDocument {
     'data': JsonApiOrganizationSettingOut;
@@ -13589,7 +13857,7 @@ export interface JsonApiOrganizationSettingOutListMetaDefault {
 }
 
 export type JsonApiOrganizationSettingOutListMetaDefaultSourceEnum = 'ENVIRONMENT' | 'DEFAULT';
-export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type JsonApiOrganizationSettingOutListMetaDefaultTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 export interface JsonApiOrganizationSettingOutWithLinks {
     'attributes'?: JsonApiOrganizationSettingOutAttributes;
@@ -13631,7 +13899,7 @@ export interface JsonApiOrganizationSettingPatchAttributes {
     'type'?: JsonApiOrganizationSettingPatchAttributesTypeEnum;
 }
 
-export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type JsonApiOrganizationSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'EMBEDDING_ORIGINS' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 export interface JsonApiOrganizationSettingPatchDocument {
     'data': JsonApiOrganizationSettingPatch;
@@ -18072,7 +18340,7 @@ export interface JsonApiWorkspaceSettingInAttributes {
     'type'?: JsonApiWorkspaceSettingInAttributesTypeEnum;
 }
 
-export type JsonApiWorkspaceSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE';
+export type JsonApiWorkspaceSettingInAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS';
 
 export interface JsonApiWorkspaceSettingInDocument {
     'data': JsonApiWorkspaceSettingIn;
@@ -18104,7 +18372,7 @@ export interface JsonApiWorkspaceSettingOutAttributes {
     'type'?: JsonApiWorkspaceSettingOutAttributesTypeEnum;
 }
 
-export type JsonApiWorkspaceSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE';
+export type JsonApiWorkspaceSettingOutAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS';
 
 export interface JsonApiWorkspaceSettingOutDocument {
     'data': JsonApiWorkspaceSettingOut;
@@ -18182,7 +18450,7 @@ export interface JsonApiWorkspaceSettingPatchAttributes {
     'type'?: JsonApiWorkspaceSettingPatchAttributesTypeEnum;
 }
 
-export type JsonApiWorkspaceSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE';
+export type JsonApiWorkspaceSettingPatchAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS';
 
 export interface JsonApiWorkspaceSettingPatchDocument {
     'data': JsonApiWorkspaceSettingPatch;
@@ -18213,7 +18481,7 @@ export interface JsonApiWorkspaceSettingPostOptionalIdAttributes {
     'type'?: JsonApiWorkspaceSettingPostOptionalIdAttributesTypeEnum;
 }
 
-export type JsonApiWorkspaceSettingPostOptionalIdAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE';
+export type JsonApiWorkspaceSettingPostOptionalIdAttributesTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS';
 
 export interface JsonApiWorkspaceSettingPostOptionalIdDocument {
     'data': JsonApiWorkspaceSettingPostOptionalId;
@@ -20853,7 +21121,7 @@ export interface ResolvedSetting {
     'type'?: ResolvedSettingTypeEnum;
 }
 
-export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'ENABLE_CA_IN_UDF';
+export type ResolvedSettingTypeEnum = 'TIMEZONE' | 'ACTIVE_THEME' | 'ACTIVE_COLOR_PALETTE' | 'ACTIVE_LLM_PROVIDER' | 'ACTIVE_CALENDARS' | 'WHITE_LABELING' | 'LOCALE' | 'METADATA_LOCALE' | 'FORMAT_LOCALE' | 'MAPBOX_TOKEN' | 'GEO_ICON_SHEET' | 'AG_GRID_TOKEN' | 'WEEK_START' | 'FISCAL_YEAR' | 'SHOW_HIDDEN_CATALOG_ITEMS' | 'OPERATOR_OVERRIDES' | 'TIMEZONE_VALIDATION_ENABLED' | 'OPENAI_CONFIG' | 'ENABLE_FILE_ANALYTICS' | 'ALERT' | 'SEPARATORS' | 'DATE_FILTER_CONFIG' | 'JIT_PROVISIONING' | 'JWT_JIT_PROVISIONING' | 'DASHBOARD_FILTERS_APPLY_MODE' | 'ENABLE_SLIDES_EXPORT' | 'DEFAULT_EXPORT_TEMPLATE' | 'ENABLE_SNAPSHOT_EXPORT' | 'AI_RATE_LIMIT' | 'ATTACHMENT_SIZE_LIMIT' | 'ATTACHMENT_LINK_TTL' | 'AD_CATALOG_GROUPS_DEFAULT_EXPAND_STATE' | 'ENABLE_DRILL_TO_URL_BY_DEFAULT' | 'ALLOW_UNSAFE_FLEX_CONNECT_ENDPOINTS' | 'ENABLE_AUTOMATION_EVALUATION_MODE' | 'ENABLE_ACCESSIBILITY_MODE' | 'REGISTERED_PLUGGABLE_APPLICATIONS' | 'DATA_LOCALE' | 'LDM_DEFAULT_LOCALE' | 'EXPORT_RESULT_POLLING_TIMEOUT_SECONDS' | 'MAX_ZOOM_LEVEL' | 'CONVERSATION_RETENTION_DAYS' | 'SORT_CASE_SENSITIVE' | 'SORT_COLLATION' | 'METRIC_FORMAT_OVERRIDE' | 'DATE_FORMAT_OVERRIDE' | 'ENABLE_AI_ON_DATA' | 'ENABLE_AI_DATA_OBFUSCATION' | 'ENABLE_AI_TRACE_OBFUSCATION' | 'ENABLE_AI_PERSISTENCE_OBFUSCATION' | 'ENABLE_AI_USER_ID_OBFUSCATION' | 'ENABLE_PARTIAL_DATA_RESULTS' | 'API_ENTITIES_DEFAULT_CONTENT_MEDIA_TYPE' | 'ENABLE_NULL_JOINS' | 'EXPORT_CSV_CUSTOM_DELIMITER' | 'ENABLE_QUERY_TAGS' | 'RESTRICT_BASE_UI' | 'CERTIFY_PARENT_OBJECTS' | 'HLL_TYPE' | 'ENABLE_TIMEZONE_CHANGE' | 'AUTHORIZATION_SERVER_REDIRECT_POLICY' | 'DEFAULT_VISUALIZATION_VISIBILITY' | 'DEFAULT_METRIC_VISIBILITY' | 'GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE' | 'QUERY_ENGINE' | 'AI_LAKE_CREDENTIAL_VENDING' | 'CONVERSATION_EXPLORER' | 'SHARE_CONVERSATIONS_WITH_ORG_ADMINS' | 'ENABLE_CA_IN_UDF' | 'ADDITIONAL_DRILL_URL_SCHEMES';
 
 /**
  * A reference the caller may not view.
@@ -21479,6 +21747,76 @@ export interface TranslationJobRequest {
      * Language of the review notes, as a language tag. The default is en-US.
      */
     'uiLocale'?: string;
+}
+
+/**
+ * (EXPERIMENTAL) The texts of a job in PREVIEW with their drafts.
+ */
+export interface TranslationJobReview {
+    /**
+     * All texts of the job: the ambiguous ones first, then the skipped ones, then those that a reviewer or a metadata edit changed, and the clean ones last. The list is limited in length.
+     */
+    'texts': Array<TranslationJobText>;
+    /**
+     * All texts of the job, including those the list leaves out.
+     */
+    'total': number;
+}
+
+/**
+ * (EXPERIMENTAL) One text of an AI translation job.
+ */
+export interface TranslationJobText {
+    /**
+     * TITLE, DESCRIPTION, TAG or FREE_FORM.
+     */
+    'field': TranslationJobTextFieldEnum;
+    /**
+     * The JSON path of a free-form text in the object.
+     */
+    'jsonPath'?: string;
+    'objectId': string;
+    /**
+     * The title of the object.
+     */
+    'objectTitle'?: string;
+    /**
+     * The object type, for example metric or visualizationObject.
+     */
+    'objectType': string;
+    'reason'?: string;
+    /**
+     * Why the text needs a review: an ambiguity category, a skip reason, EDITED, SKIPPED_BY_REVIEWER, SOURCE_CHANGED or TAGS_INCOMPLETE.
+     */
+    'reasonCode'?: string;
+    'sourceText': string;
+    /**
+     * TRANSLATED, AMBIGUOUS or SKIPPED.
+     */
+    'status': TranslationJobTextStatusEnum;
+    /**
+     * A better translation that the AI review proposes for an ambiguous text.
+     */
+    'suggestion'?: string;
+    /**
+     * The position of a tag in the tags of the object.
+     */
+    'tagIndex': number;
+    'textId': number;
+    'translation'?: string;
+}
+
+export type TranslationJobTextFieldEnum = 'TITLE' | 'DESCRIPTION' | 'TAG' | 'FREE_FORM';
+export type TranslationJobTextStatusEnum = 'PENDING' | 'TRANSLATED' | 'AMBIGUOUS' | 'SKIPPED';
+
+/**
+ * (EXPERIMENTAL) The reviewer\'s translation of one text.
+ */
+export interface TranslationJobTextUpdate {
+    /**
+     * The translation. Null skips the text: the save keeps its stored translation, if it has one.
+     */
+    'translation': string | null;
 }
 
 /**
@@ -23584,6 +23922,162 @@ export async function ActionsApiAxiosParamCreator_GetTranslationJob(
     // verify required parameter 'jobId' is not null or undefined
     assertParamExists('getTranslationJob', 'jobId', jobId)
     const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+ * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_GetTranslationJobCsv(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobCsv', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobCsv', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/csv`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+ * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_GetTranslationJobReview(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobReview', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobReview', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+ * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_GetTranslationJobXliff(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobXliff', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobXliff', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/xliff`
         .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
         .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
     // use dummy base URL string because the URL constructor only accepts absolute URLs.
@@ -25987,6 +26481,58 @@ export async function ActionsApiAxiosParamCreator_RetrieveTranslations(
 
 // ActionsApi FP - ActionsApiAxiosParamCreator
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+ * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_SaveTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('saveTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('saveTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/save`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
  * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
  * @summary Set or remove the default catalog collection of a surface
  * @param {string} workspaceId 
@@ -26721,6 +27267,79 @@ export async function ActionsApiAxiosParamCreator_UnsubscribeWorkspaceAutomation
         ...headersFromBaseOptions,
         ...options.headers,
     };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// ActionsApi FP - ActionsApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+ * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {number} textId 
+ * @param {TranslationJobTextUpdate} translationJobTextUpdate 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApiAxiosParamCreator_UpdateTranslationJobText(
+    workspaceId: string, jobId: string, textId: number, translationJobTextUpdate: TranslationJobTextUpdate, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'jobId', jobId)
+    // verify required parameter 'textId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'textId', textId)
+    // verify required parameter 'translationJobTextUpdate' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'translationJobTextUpdate', translationJobTextUpdate)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts/{textId}`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)))
+        .replace(`{${"textId"}}`, encodeURIComponent(String(textId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof translationJobTextUpdate !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(translationJobTextUpdate !== undefined ? translationJobTextUpdate : {})
+        : translationJobTextUpdate || "";
 
     return {
         url: toPathString(localVarUrlObj),
@@ -27836,6 +28455,84 @@ export async function ActionsApi_GetTranslationJob(
 
 // ActionsApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+ * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_GetTranslationJobCsv(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiGetTranslationJobCsvRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<string> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetTranslationJobCsv(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+ * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_GetTranslationJobReview(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiGetTranslationJobReviewRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJobReview> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetTranslationJobReview(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+ * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_GetTranslationJobXliff(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiGetTranslationJobXliffRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Xliff> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_GetTranslationJobXliff(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
  * Provides a list of effective translation tags.
  * @summary Get translation tags.
  * @param {AxiosInstance} axios Axios instance.
@@ -28870,6 +29567,32 @@ export async function ActionsApi_RetrieveTranslations(
 
 // ActionsApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+ * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiSaveTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_SaveTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiSaveTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_SaveTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
  * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
  * @summary Set or remove the default catalog collection of a surface
  * @param {AxiosInstance} axios Axios instance.
@@ -29197,6 +29920,32 @@ export async function ActionsApi_UnsubscribeWorkspaceAutomations(
 ): AxiosPromise<void> {
     const localVarAxiosArgs = await ActionsApiAxiosParamCreator_UnsubscribeWorkspaceAutomations(
         requestParameters.workspaceId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// ActionsApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+ * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {ActionsApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function ActionsApi_UpdateTranslationJobText(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: ActionsApiUpdateTranslationJobTextRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJobText> {
+    const localVarAxiosArgs = await ActionsApiAxiosParamCreator_UpdateTranslationJobText(
+        requestParameters.workspaceId, requestParameters.jobId, requestParameters.textId, requestParameters.translationJobTextUpdate, 
         options || {},
         configuration,
     );
@@ -29660,6 +30409,36 @@ export interface ActionsApiInterface {
     getTranslationJob(requestParameters: ActionsApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+     * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+     * @param {ActionsApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    getTranslationJobCsv(requestParameters: ActionsApiGetTranslationJobCsvRequest, options?: AxiosRequestConfig): AxiosPromise<string>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+     * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+     * @param {ActionsApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    getTranslationJobReview(requestParameters: ActionsApiGetTranslationJobReviewRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJobReview>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+     * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+     * @param {ActionsApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    getTranslationJobXliff(requestParameters: ActionsApiGetTranslationJobXliffRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
+
+    /**
      * Provides a list of effective translation tags.
      * @summary Get translation tags.
      * @param {ActionsApiGetTranslationTagsRequest} requestParameters Request parameters.
@@ -30054,6 +30833,16 @@ export interface ActionsApiInterface {
     retrieveTranslations(requestParameters: ActionsApiRetrieveTranslationsRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+     * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+     * @param {ActionsApiSaveTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    saveTranslationJob(requestParameters: ActionsApiSaveTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
+
+    /**
      * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
      * @summary Set or remove the default catalog collection of a surface
      * @param {ActionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
@@ -30180,6 +30969,16 @@ export interface ActionsApiInterface {
      * @memberof ActionsApiInterface
      */
     unsubscribeWorkspaceAutomations(requestParameters: ActionsApiUnsubscribeWorkspaceAutomationsRequest, options?: AxiosRequestConfig): AxiosPromise<void>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+     * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+     * @param {ActionsApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApiInterface
+     */
+    updateTranslationJobText(requestParameters: ActionsApiUpdateTranslationJobTextRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJobText>;
 
     /**
      * Checks one origin against the embedding origins of the organization. The literal `*` is valid only when the embedding origins contain `*`.
@@ -30636,6 +31435,69 @@ export interface ActionsApiGetTranslationJobRequest {
      * 
      * @type {string}
      * @memberof ActionsApiGetTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobCsv operation in ActionsApi.
+ * @export
+ * @interface ActionsApiGetTranslationJobCsvRequest
+ */
+export interface ActionsApiGetTranslationJobCsvRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobCsv
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobCsv
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobReview operation in ActionsApi.
+ * @export
+ * @interface ActionsApiGetTranslationJobReviewRequest
+ */
+export interface ActionsApiGetTranslationJobReviewRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobReview
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobReview
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobXliff operation in ActionsApi.
+ * @export
+ * @interface ActionsApiGetTranslationJobXliffRequest
+ */
+export interface ActionsApiGetTranslationJobXliffRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobXliff
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiGetTranslationJobXliff
      */
     readonly jobId: string
 }
@@ -31481,6 +32343,27 @@ export interface ActionsApiRetrieveTranslationsRequest {
 }
 
 /**
+ * Request parameters for saveTranslationJob operation in ActionsApi.
+ * @export
+ * @interface ActionsApiSaveTranslationJobRequest
+ */
+export interface ActionsApiSaveTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiSaveTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiSaveTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
  * Request parameters for setCatalogCollectionDefault operation in ActionsApi.
  * @export
  * @interface ActionsApiSetCatalogCollectionDefaultRequest
@@ -31674,6 +32557,41 @@ export interface ActionsApiUnsubscribeWorkspaceAutomationsRequest {
      * @memberof ActionsApiUnsubscribeWorkspaceAutomations
      */
     readonly workspaceId: string
+}
+
+/**
+ * Request parameters for updateTranslationJobText operation in ActionsApi.
+ * @export
+ * @interface ActionsApiUpdateTranslationJobTextRequest
+ */
+export interface ActionsApiUpdateTranslationJobTextRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiUpdateTranslationJobText
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof ActionsApiUpdateTranslationJobText
+     */
+    readonly jobId: string
+
+    /**
+     * 
+     * @type {number}
+     * @memberof ActionsApiUpdateTranslationJobText
+     */
+    readonly textId: number
+
+    /**
+     * 
+     * @type {TranslationJobTextUpdate}
+     * @memberof ActionsApiUpdateTranslationJobText
+     */
+    readonly translationJobTextUpdate: TranslationJobTextUpdate
 }
 
 /**
@@ -32198,6 +33116,42 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+     * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+     * @param {ActionsApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public getTranslationJobCsv(requestParameters: ActionsApiGetTranslationJobCsvRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_GetTranslationJobCsv(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+     * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+     * @param {ActionsApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public getTranslationJobReview(requestParameters: ActionsApiGetTranslationJobReviewRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_GetTranslationJobReview(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+     * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+     * @param {ActionsApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public getTranslationJobXliff(requestParameters: ActionsApiGetTranslationJobXliffRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_GetTranslationJobXliff(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * Provides a list of effective translation tags.
      * @summary Get translation tags.
      * @param {ActionsApiGetTranslationTagsRequest} requestParameters Request parameters.
@@ -32672,6 +33626,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
     }
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+     * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+     * @param {ActionsApiSaveTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public saveTranslationJob(requestParameters: ActionsApiSaveTranslationJobRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_SaveTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * Sets the catalog collection that the surface opens for the users of the workspace and of its child workspaces. It replaces the default that the workspace had for the surface. A null `collection` removes the default that the workspace sets; an inherited default stays.
      * @summary Set or remove the default catalog collection of a surface
      * @param {ActionsApiSetCatalogCollectionDefaultRequest} requestParameters Request parameters.
@@ -32823,6 +33789,18 @@ export class ActionsApi extends BaseAPI implements ActionsApiInterface {
      */
     public unsubscribeWorkspaceAutomations(requestParameters: ActionsApiUnsubscribeWorkspaceAutomationsRequest, options?: AxiosRequestConfig) {
         return ActionsApi_UnsubscribeWorkspaceAutomations(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+     * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+     * @param {ActionsApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ActionsApi
+     */
+    public updateTranslationJobText(requestParameters: ActionsApiUpdateTranslationJobTextRequest, options?: AxiosRequestConfig) {
+        return ActionsApi_UpdateTranslationJobText(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**
@@ -158869,6 +159847,162 @@ export async function LocalizationApiAxiosParamCreator_GetTranslationJob(
 
 // LocalizationApi FP - LocalizationApiAxiosParamCreator
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+ * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_GetTranslationJobCsv(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobCsv', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobCsv', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/csv`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+ * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_GetTranslationJobReview(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobReview', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobReview', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+ * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_GetTranslationJobXliff(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('getTranslationJobXliff', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('getTranslationJobXliff', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/xliff`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
  * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
  * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
  * @param {string} workspaceId 
@@ -159341,6 +160475,131 @@ export async function LocalizationApiAxiosParamCreator_OrganizationLocalizationU
 
 // LocalizationApi FP - LocalizationApiAxiosParamCreator
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+ * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_SaveTranslationJob(
+    workspaceId: string, jobId: string, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('saveTranslationJob', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('saveTranslationJob', 'jobId', jobId)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/save`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+ * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+ * @param {string} workspaceId 
+ * @param {string} jobId 
+ * @param {number} textId 
+ * @param {TranslationJobTextUpdate} translationJobTextUpdate 
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApiAxiosParamCreator_UpdateTranslationJobText(
+    workspaceId: string, jobId: string, textId: number, translationJobTextUpdate: TranslationJobTextUpdate, 
+    options: AxiosRequestConfig = {},
+    configuration?: Configuration,
+): Promise<RequestArgs> {
+    // verify required parameter 'workspaceId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'workspaceId', workspaceId)
+    // verify required parameter 'jobId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'jobId', jobId)
+    // verify required parameter 'textId' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'textId', textId)
+    // verify required parameter 'translationJobTextUpdate' is not null or undefined
+    assertParamExists('updateTranslationJobText', 'translationJobTextUpdate', translationJobTextUpdate)
+    const localVarPath = `/api/v1/actions/workspaces/{workspaceId}/translations/jobs/{jobId}/texts/{textId}`
+        .replace(`{${"workspaceId"}}`, encodeURIComponent(String(workspaceId)))
+        .replace(`{${"jobId"}}`, encodeURIComponent(String(jobId)))
+        .replace(`{${"textId"}}`, encodeURIComponent(String(textId)));
+    // use dummy base URL string because the URL constructor only accepts absolute URLs.
+    const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+    let baseOptions;
+    if (configuration) {
+        baseOptions = configuration.baseOptions;
+    }
+    const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+    const localVarHeaderParameter = {} as any;
+    const localVarQueryParameter = {} as any;
+
+    // authentication bearerAuth required
+    // http bearer authentication required
+    await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+    
+    const consumes = [
+        'application/json'
+    ];
+    // use application/json if present, otherwise fallback to the first one
+    localVarHeaderParameter['Content-Type'] = consumes.includes('application/json')
+        ? 'application/json'
+        : consumes[0];
+
+    setSearchParams(localVarUrlObj, localVarQueryParameter);
+    const headersFromBaseOptions = baseOptions?.headers ? baseOptions.headers : {};
+    localVarRequestOptions.headers = {
+        ...localVarHeaderParameter,
+        ...headersFromBaseOptions,
+        ...options.headers,
+    };
+    const needsSerialization =
+        typeof translationJobTextUpdate !== "string" ||
+        localVarRequestOptions.headers["Content-Type"] === "application/json";
+    localVarRequestOptions.data = needsSerialization
+        ? JSON.stringify(translationJobTextUpdate !== undefined ? translationJobTextUpdate : {})
+        : translationJobTextUpdate || "";
+
+    return {
+        url: toPathString(localVarUrlObj),
+        options: localVarRequestOptions,
+    };
+}
+
+
+// LocalizationApi FP - LocalizationApiAxiosParamCreator
+/**
  * (BETA) Checks the display and metadata language of the workspace against the metadata translations of the workspace and its parents. It also reports translations the workspace owns that nobody uses. It checks this only when the workspace has no workspaces below it or the user can see all of them.
  * @summary (BETA) Localization issues of the workspace.
  * @param {string} workspaceId 
@@ -159795,6 +161054,84 @@ export async function LocalizationApi_GetTranslationJob(
 
 // LocalizationApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+ * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_GetTranslationJobCsv(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiGetTranslationJobCsvRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<string> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_GetTranslationJobCsv(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+ * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_GetTranslationJobReview(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiGetTranslationJobReviewRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJobReview> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_GetTranslationJobReview(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+ * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_GetTranslationJobXliff(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiGetTranslationJobXliffRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<Xliff> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_GetTranslationJobXliff(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
  * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
  * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
  * @param {AxiosInstance} axios Axios instance.
@@ -160001,6 +161338,58 @@ export async function LocalizationApi_OrganizationLocalizationUsageWorkspaces(
 
 // LocalizationApi Api FP
 /**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+ * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiSaveTranslationJobRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_SaveTranslationJob(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiSaveTranslationJobRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJob> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_SaveTranslationJob(
+        requestParameters.workspaceId, requestParameters.jobId, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
+ * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+ * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+ * @param {AxiosInstance} axios Axios instance.
+ * @param {string} basePath Base path.
+ * @param {LocalizationApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+ * @param {*} [options] Override http request option.
+ * @param {Configuration} [configuration] Optional configuration.
+ * @throws {RequiredError}
+ */
+export async function LocalizationApi_UpdateTranslationJobText(
+    axios: AxiosInstance, basePath: string,
+    requestParameters: LocalizationApiUpdateTranslationJobTextRequest, 
+    options?: AxiosRequestConfig,
+    configuration?: Configuration,
+): AxiosPromise<TranslationJobText> {
+    const localVarAxiosArgs = await LocalizationApiAxiosParamCreator_UpdateTranslationJobText(
+        requestParameters.workspaceId, requestParameters.jobId, requestParameters.textId, requestParameters.translationJobTextUpdate, 
+        options || {},
+        configuration,
+    );
+    return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, basePath);
+}
+
+
+// LocalizationApi Api FP
+/**
  * (BETA) Checks the display and metadata language of the workspace against the metadata translations of the workspace and its parents. It also reports translations the workspace owns that nobody uses. It checks this only when the workspace has no workspaces below it or the user can see all of them.
  * @summary (BETA) Localization issues of the workspace.
  * @param {AxiosInstance} axios Axios instance.
@@ -160192,6 +161581,36 @@ export interface LocalizationApiInterface {
     getTranslationJob(requestParameters: LocalizationApiGetTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+     * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+     * @param {LocalizationApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    getTranslationJobCsv(requestParameters: LocalizationApiGetTranslationJobCsvRequest, options?: AxiosRequestConfig): AxiosPromise<string>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+     * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+     * @param {LocalizationApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    getTranslationJobReview(requestParameters: LocalizationApiGetTranslationJobReviewRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJobReview>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+     * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+     * @param {LocalizationApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    getTranslationJobXliff(requestParameters: LocalizationApiGetTranslationJobXliffRequest, options?: AxiosRequestConfig): AxiosPromise<Xliff>;
+
+    /**
      * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
      * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
      * @param {LocalizationApiListTranslationJobsRequest} requestParameters Request parameters.
@@ -160268,6 +161687,26 @@ export interface LocalizationApiInterface {
      * @memberof LocalizationApiInterface
      */
     organizationLocalizationUsageWorkspaces(requestParameters: LocalizationApiOrganizationLocalizationUsageWorkspacesRequest, options?: AxiosRequestConfig): AxiosPromise<LocalizationUsageWorkspaces>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+     * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+     * @param {LocalizationApiSaveTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    saveTranslationJob(requestParameters: LocalizationApiSaveTranslationJobRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJob>;
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+     * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+     * @param {LocalizationApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApiInterface
+     */
+    updateTranslationJobText(requestParameters: LocalizationApiUpdateTranslationJobTextRequest, options?: AxiosRequestConfig): AxiosPromise<TranslationJobText>;
 
     /**
      * (BETA) Checks the display and metadata language of the workspace against the metadata translations of the workspace and its parents. It also reports translations the workspace owns that nobody uses. It checks this only when the workspace has no workspaces below it or the user can see all of them.
@@ -160390,6 +161829,69 @@ export interface LocalizationApiGetTranslationJobRequest {
      * 
      * @type {string}
      * @memberof LocalizationApiGetTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobCsv operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiGetTranslationJobCsvRequest
+ */
+export interface LocalizationApiGetTranslationJobCsvRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobCsv
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobCsv
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobReview operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiGetTranslationJobReviewRequest
+ */
+export interface LocalizationApiGetTranslationJobReviewRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobReview
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobReview
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for getTranslationJobXliff operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiGetTranslationJobXliffRequest
+ */
+export interface LocalizationApiGetTranslationJobXliffRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobXliff
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiGetTranslationJobXliff
      */
     readonly jobId: string
 }
@@ -160595,6 +162097,62 @@ export interface LocalizationApiOrganizationLocalizationUsageWorkspacesRequest {
      * @memberof LocalizationApiOrganizationLocalizationUsageWorkspaces
      */
     readonly size?: number
+}
+
+/**
+ * Request parameters for saveTranslationJob operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiSaveTranslationJobRequest
+ */
+export interface LocalizationApiSaveTranslationJobRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiSaveTranslationJob
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiSaveTranslationJob
+     */
+    readonly jobId: string
+}
+
+/**
+ * Request parameters for updateTranslationJobText operation in LocalizationApi.
+ * @export
+ * @interface LocalizationApiUpdateTranslationJobTextRequest
+ */
+export interface LocalizationApiUpdateTranslationJobTextRequest {
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiUpdateTranslationJobText
+     */
+    readonly workspaceId: string
+
+    /**
+     * 
+     * @type {string}
+     * @memberof LocalizationApiUpdateTranslationJobText
+     */
+    readonly jobId: string
+
+    /**
+     * 
+     * @type {number}
+     * @memberof LocalizationApiUpdateTranslationJobText
+     */
+    readonly textId: number
+
+    /**
+     * 
+     * @type {TranslationJobTextUpdate}
+     * @memberof LocalizationApiUpdateTranslationJobText
+     */
+    readonly translationJobTextUpdate: TranslationJobTextUpdate
 }
 
 /**
@@ -160844,6 +162402,42 @@ export class LocalizationApi extends BaseAPI implements LocalizationApiInterface
     }
 
     /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. One row per text: the object, the field, the source, the draft, its status and the review notes. UTF-8 with a byte-order mark; a cell that a spreadsheet would run as a formula starts with an apostrophe.
+     * @summary (EXPERIMENTAL) Download the texts of an AI translation job as CSV.
+     * @param {LocalizationApiGetTranslationJobCsvRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public getTranslationJobCsv(requestParameters: LocalizationApiGetTranslationJobCsvRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_GetTranslationJobCsv(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW, where every job ends: its texts with their drafts. The ambiguous and the skipped texts come first, then the changed ones, then the clean ones.
+     * @summary (EXPERIMENTAL) List the texts of an AI translation job for its review.
+     * @param {LocalizationApiGetTranslationJobReviewRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public getTranslationJobReview(requestParameters: LocalizationApiGetTranslationJobReviewRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_GetTranslationJobReview(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Returns the translations of the language with the drafts of the job in place, in the format that the translations upload accepts.
+     * @summary (EXPERIMENTAL) Download the drafts of an AI translation job as XLIFF.
+     * @param {LocalizationApiGetTranslationJobXliffRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public getTranslationJobXliff(requestParameters: LocalizationApiGetTranslationJobXliffRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_GetTranslationJobXliff(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
      * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. Returns the newest jobs first.
      * @summary (EXPERIMENTAL) List the AI translation jobs of the workspace.
      * @param {LocalizationApiListTranslationJobsRequest} requestParameters Request parameters.
@@ -160935,6 +162529,30 @@ export class LocalizationApi extends BaseAPI implements LocalizationApiInterface
      */
     public organizationLocalizationUsageWorkspaces(requestParameters: LocalizationApiOrganizationLocalizationUsageWorkspacesRequest = {}, options?: AxiosRequestConfig) {
         return LocalizationApi_OrganizationLocalizationUsageWorkspaces(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. Writes the translated and the ambiguous texts into the translations of the language and completes the job. A text whose source changed is skipped. When the job was started with this language as metadataLocale, the workspace\'s metadata language switches to it.
+     * @summary (EXPERIMENTAL) Save the drafts of an AI translation job.
+     * @param {LocalizationApiSaveTranslationJobRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public saveTranslationJob(requestParameters: LocalizationApiSaveTranslationJobRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_SaveTranslationJob(this.axios, this.basePath, requestParameters, options, this.configuration);
+    }
+
+    /**
+     * (EXPERIMENTAL) Available behind the enableAiMetadataTranslation feature flag. For a job in PREVIEW. A null translation skips the text: the save keeps its stored translation, if it has one. Save writes the change.
+     * @summary (EXPERIMENTAL) Set the translation of one text of an AI translation job.
+     * @param {LocalizationApiUpdateTranslationJobTextRequest} requestParameters Request parameters.
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof LocalizationApi
+     */
+    public updateTranslationJobText(requestParameters: LocalizationApiUpdateTranslationJobTextRequest, options?: AxiosRequestConfig) {
+        return LocalizationApi_UpdateTranslationJobText(this.axios, this.basePath, requestParameters, options, this.configuration);
     }
 
     /**

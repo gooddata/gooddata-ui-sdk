@@ -1,18 +1,13 @@
 // (C) 2026 GoodData Corporation
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 
 import { useIntl } from "react-intl";
 
-import { type ObjRef } from "@gooddata/sdk-model";
-
-import { olpAddGranteeDialogMessages, uiGranteeAsyncPickerMessages } from "../../locales.js";
+import { olpAddGranteeDialogMessages } from "../../locales.js";
 import { type IAccessibilityConfigBase } from "../../typings/accessibility.js";
 import { bem } from "../@utils/bem.js";
-import { type IUiAutocompleteOption, type IUiAutocompleteSection } from "../UiAutocomplete/types.js";
-import { UiAutocomplete } from "../UiAutocomplete/UiAutocomplete.js";
 import { UiButton } from "../UiButton/UiButton.js";
-import { type GranteeAvatarKind } from "../UiGranteeAvatar/UiGranteeAvatar.js";
 import { UiGranteeRow } from "../UiGranteeRow/UiGranteeRow.js";
 import { type IUiLabelsChecklistItem } from "../UiLabelsChecklist/UiLabelsChecklist.js";
 import {
@@ -21,74 +16,34 @@ import {
     permissionLevelMessage,
 } from "../UiPermissionMenu/UiPermissionMenu.js";
 
+import { GranteeSearchPopover } from "./GranteeSearchPopover.js";
+import { type IUiGranteeAsyncOption, type IUiPickedGrantee, type UiGranteeAsyncPageLoader } from "./types.js";
+
 const { b, e } = bem("gd-ui-kit-grantee-async-picker");
-
-/**
- * One pickable user or group entry.
- *
- * @internal
- */
-export interface IUiGranteeAsyncOption {
-    /** Stable identifier — used as the React key and as the value passed to `onSelect`. */
-    id: string;
-    /** Backend ref of the user/group, carried through selection so the consumer can
-     * write the grant against the exact ref (preserves Uri-vs-Id; `id` is a lossy
-     * serialization). */
-    ref: ObjRef;
-    /** Avatar variant. */
-    kind: GranteeAvatarKind;
-    /** Display name shown on the row. */
-    name: string;
-    /** Optional email subline (users only). */
-    email?: string;
-}
-
-/**
- * A previously-picked grantee with its current permission level.
- *
- * @internal
- */
-export interface IUiPickedGrantee extends IUiGranteeAsyncOption {
-    /** Permission level chosen for this grantee. Drives the row's permission menu trigger label. */
-    permissionLevel: PermissionMenuLevel;
-    /**
-     * Label scope chosen for this grantee, as ids of the picker's `labels`.
-     * `undefined` means every label — the untouched default, so a consumer that
-     * offers no label picker never has to populate it.
-     */
-    labelIds?: ReadonlyArray<string>;
-}
-
-/**
- * Result returned by the consumer's loader: separate `groups` and `users` arrays
- * so the dropdown can render the two sections independently. Either may be empty.
- *
- * @internal
- */
-export interface IUiGranteeAsyncOptions {
-    groups: IUiGranteeAsyncOption[];
-    users: IUiGranteeAsyncOption[];
-}
 
 /**
  * @internal
  */
 export interface IUiGranteeAsyncPickerProps {
     /**
-     * Loader called whenever the (debounced) search query changes. The empty
-     * string is passed on mount to populate the initial dropdown. Pagination
-     * is intentionally not exposed at this layer — the loader returns the
-     * full search result and the consumer caps backend results elsewhere.
+     * Loads one page of users or of groups for the search popover. For each search the
+     * popover loads the first page of the tab that is shown, the other tab when the user
+     * opens it, and further pages of the active tab while the user scrolls.
      */
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    loadPage: UiGranteeAsyncPageLoader;
     /**
-     * Grantees already picked. Rendered below the search input as `UiGranteeRow`s
-     * with a `UiPermissionMenu` trigger and a Remove action. Also filtered out
-     * of the dropdown so the user cannot pick the same grantee twice.
+     * Grantees already picked. Rendered below the search field as `UiGranteeRow`s
+     * with a `UiPermissionMenu` trigger and a Remove action. Also hidden in the
+     * popover so the user cannot pick the same grantee twice.
      */
     selectedGrantees?: ReadonlyArray<IUiPickedGrantee>;
-    /** Fires when the user picks an option from the dropdown. */
-    onSelect: (option: IUiGranteeAsyncOption) => void;
+    /**
+     * Ids of grantees the popover does not offer, for example the ones that already have
+     * access. Picked grantees are left out as well; they need not be listed here.
+     */
+    hiddenGranteeIds?: ReadonlySet<string>;
+    /** Fires with the grantees the user checked in the popover and confirmed with Add. */
+    onAdd: (options: IUiGranteeAsyncOption[]) => void;
     /** Fires when the user changes the permission level on a picked row. */
     onPermissionChange?: (grantee: IUiPickedGrantee, next: PermissionMenuLevel) => void;
     /**
@@ -109,9 +64,8 @@ export interface IUiGranteeAsyncPickerProps {
      */
     labels?: ReadonlyArray<IUiLabelsChecklistItem>;
     /**
-     * Accessible name of the search input, which has no visible label of its own — the
-     * surrounding dialog's title names it, so pass that title here. Defaults to the
-     * add-grantee dialog title.
+     * Accessible name of the search field and its popover — the surrounding dialog's
+     * title names them, so pass that title here. Defaults to the add-grantee dialog title.
      */
     accessibilityConfig?: Pick<IAccessibilityConfigBase, "ariaLabel">;
     /** Fires with the applied label scope of a picked row. Enables `labels`. */
@@ -120,24 +74,20 @@ export interface IUiGranteeAsyncPickerProps {
     dataTestId?: string;
 }
 
-/** Internal autocomplete option shape — extends `IUiAutocompleteOption` with the grantee payload. */
-interface IGranteeAutocompleteOption extends IUiAutocompleteOption {
-    grantee: IUiGranteeAsyncOption;
-}
-
 /**
- * Sectioned async grantee picker — specialization of `UiAutocomplete` for the
- * share/access-control domain. Renders a search input with a dropdown split
- * into `Groups` and `Users` sections, and a list of picked grantees below
- * (each as a `UiGranteeRow` with a `UiPermissionMenu` trigger). The
- * permission menu carries the Remove action; consumers wire it via `onRemove`.
+ * Async grantee picker for the share/access-control domain. Renders a search field that
+ * opens a popover with Groups and Users tabs (each paged and searched by the consumer's
+ * loader, with checkboxes and an Add button), and a list of picked grantees below
+ * (each as a `UiGranteeRow` with a `UiPermissionMenu` trigger). The permission menu
+ * carries the Remove action; consumers wire it via `onRemove`.
  *
  * @internal
  */
 export function UiGranteeAsyncPicker({
-    loadOptions,
+    loadPage,
     selectedGrantees = [],
-    onSelect,
+    hiddenGranteeIds,
+    onAdd,
     onPermissionChange,
     disabledLevels,
     disabledTooltip,
@@ -149,58 +99,12 @@ export function UiGranteeAsyncPicker({
 }: IUiGranteeAsyncPickerProps) {
     const intl = useIntl();
 
-    const groupsLabel = intl.formatMessage(uiGranteeAsyncPickerMessages.sectionGroups);
-    const usersLabel = intl.formatMessage(uiGranteeAsyncPickerMessages.sectionUsers);
-
-    const selectedIds = useMemo(() => selectedGrantees.map((g) => g.id), [selectedGrantees]);
-
-    const adaptedLoadOptions = useCallback(
-        async (search: string) => {
-            const { groups, users } = await loadOptions(search);
-            const sections: IUiAutocompleteSection<IGranteeAutocompleteOption>[] = [];
-            if (groups.length > 0) {
-                sections.push({
-                    id: "groups",
-                    label: groupsLabel,
-                    options: groups.map((g) => ({ id: g.id, label: g.name, grantee: g })),
-                });
-            }
-            if (users.length > 0) {
-                sections.push({
-                    id: "users",
-                    label: usersLabel,
-                    options: users.map((u) => ({
-                        id: u.id,
-                        label: u.name,
-                        secondaryText: u.email,
-                        grantee: u,
-                    })),
-                });
-            }
-            // The grantee picker doesn't paginate at the kit level — backend
-            // pagination, if any, is hidden inside the consumer's loader.
-            return { sections };
-        },
-        [loadOptions, groupsLabel, usersLabel],
+    const hiddenIds = useMemo(
+        () => new Set([...(hiddenGranteeIds ?? []), ...selectedGrantees.map((g) => g.id)]),
+        [hiddenGranteeIds, selectedGrantees],
     );
 
-    const handleSelect = useCallback(
-        (option: IGranteeAutocompleteOption) => {
-            onSelect(option.grantee);
-        },
-        [onSelect],
-    );
-
-    const autocompleteMessages = useMemo(
-        () => ({
-            searchPlaceholder: intl.formatMessage(olpAddGranteeDialogMessages.searchPlaceholder),
-            stateError: intl.formatMessage(uiGranteeAsyncPickerMessages.stateError),
-            stateNoMatch: intl.formatMessage(uiGranteeAsyncPickerMessages.stateNoMatch),
-        }),
-        [intl],
-    );
-
-    // `||`, not `??`: an empty custom label must not leave the combobox unnamed.
+    // `||`, not `??`: an empty custom label must not leave the field unnamed.
     const fieldLabel =
         accessibilityConfig?.ariaLabel || intl.formatMessage(olpAddGranteeDialogMessages.title);
 
@@ -213,14 +117,11 @@ export function UiGranteeAsyncPicker({
     return (
         <div className={b()} data-testid={dataTestId}>
             <div className={e("field")}>
-                <UiAutocomplete<IGranteeAutocompleteOption>
-                    loadOptions={adaptedLoadOptions}
-                    selectedIds={selectedIds}
-                    onSelect={handleSelect}
-                    messages={autocompleteMessages}
-                    accessibilityConfig={{
-                        ariaLabel: fieldLabel,
-                    }}
+                <GranteeSearchPopover
+                    loadPage={loadPage}
+                    hiddenIds={hiddenIds}
+                    onAdd={onAdd}
+                    ariaLabel={fieldLabel}
                 />
             </div>
 

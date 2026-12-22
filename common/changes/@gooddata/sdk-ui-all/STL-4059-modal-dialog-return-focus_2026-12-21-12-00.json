@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-kit: When a modal dialog closes after the control that opened it has gone, for example a menu item or a button in a previous dialog, focus now returns to the menu button or to the control that opened the first dialog, not to the page start.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

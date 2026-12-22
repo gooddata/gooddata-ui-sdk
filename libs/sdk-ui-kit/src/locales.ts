@@ -159,9 +159,12 @@ export const uiAutocompleteMessages = defineMessages({
 });
 
 export const uiGranteeAsyncPickerMessages = defineMessages({
-    searchPlaceholder: { id: "shareDialog.share.grantee.add.search.placeholder" },
     sectionGroups: { id: "shareDialog.share.grantee.add.label.group" },
     sectionUsers: { id: "shareDialog.share.grantee.add.label.user" },
     stateError: { id: "shareDialog.share.grantee.add.search.error.message" },
-    stateNoMatch: { id: "shareDialog.share.grantee.add.search.no.matching.items" },
+    noResultsUsers: { id: "shareDialog.olp.addGranteeDialog.picker.noResults.users" },
+    noResultsGroups: { id: "shareDialog.olp.addGranteeDialog.picker.noResults.groups" },
+    allAddedUsers: { id: "shareDialog.olp.addGranteeDialog.picker.allAdded.users" },
+    allAddedGroups: { id: "shareDialog.olp.addGranteeDialog.picker.allAdded.groups" },
+    pickerAdd: { id: "shareDialog.olp.addGranteeDialog.picker.add" },
 });

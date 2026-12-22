@@ -76,7 +76,8 @@ export interface IExportMetadata {
 }
 
 /**
- * Setting types the workspace and user settings endpoints accept.
+ * Setting types the workspace settings endpoint accepts. The user settings endpoint accepts a
+ * subset of them.
  */
 export type TigerSettingsType = JsonApiWorkspaceSettingInAttributesTypeEnum;
 /**

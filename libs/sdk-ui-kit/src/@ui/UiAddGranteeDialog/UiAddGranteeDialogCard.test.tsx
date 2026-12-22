@@ -21,7 +21,7 @@ const renderWithIntl = (ui: ReactNode) =>
     );
 
 const baseProps = {
-    loadOptions: () => Promise.resolve({ groups: [], users: [] }),
+    loadPage: () => Promise.resolve({ options: [], hasNextPage: false }),
     selectedGrantees: [] as const,
     onSelectedGranteesChange: () => {},
     onBack: () => {},
@@ -39,9 +39,9 @@ describe("UiAddGranteeDialogCard", () => {
         expect(screen.queryByText("User or group")).not.toBeInTheDocument();
     });
 
-    it("renders the embedded grantee picker (search combobox)", () => {
+    it("renders the embedded grantee picker (search field)", () => {
         renderWithIntl(<UiAddGranteeDialogCard {...baseProps} />);
-        expect(screen.getByRole("combobox")).toBeInTheDocument();
+        expect(screen.getByTestId("grantee-search-input")).toBeInTheDocument();
     });
 
     it("calls onBack when the back button is clicked", () => {

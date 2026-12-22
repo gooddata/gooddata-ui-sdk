@@ -103,6 +103,9 @@ function convertMetric(metric: GenAiApiExplorerMetric): IOrganizationConversatio
     return {
         value: metric.value,
         previous: metric.previous ?? undefined,
+        series: metric.series
+            .map(({ date, value }) => ({ date, value }))
+            .sort((a, b) => a.date.localeCompare(b.date)),
     };
 }
 

@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Скасувати",
     "table.filter.error.tooLarge": "<strong>Помилка:</strong> Вибір серед фільтрів надто великий — скасуйте вибір деяких значень і повторіть спробу.",
     "table.header.ariaLabel": "Заголовок",
+    "table.row.openHint": "Натисніть Enter, щоб відкрити відомості",
     "table.header.checkbox.ariaLabel": "Вибрати дію",
     "table.header.menu.ariaLabel": "Дії",
     "table.bulkActions.chooseAction": "Виберіть дію...",

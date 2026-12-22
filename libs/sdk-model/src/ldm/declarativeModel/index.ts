@@ -122,6 +122,10 @@ export type DeclarativeAggregationOperation = "SUM" | "MIN" | "MAX" | "APPROXIMA
  */
 export interface IDeclarativeLogicalModel {
     /**
+     * Permissions of attributes that the workspace inherits from its parents.
+     */
+    attributeExtensions?: IDeclarativeLdmObjectExtension[];
+    /**
      * Calendars by their identifier.
      */
     calendars?: { [id: string]: IDeclarativeCalendar };
@@ -134,6 +138,14 @@ export interface IDeclarativeLogicalModel {
      * Date datasets.
      */
     dateInstances?: IDeclarativeDateDataset[];
+    /**
+     * Permissions of facts that the workspace inherits from its parents.
+     */
+    factExtensions?: IDeclarativeLdmObjectExtension[];
+    /**
+     * Permissions of labels that the workspace inherits from its parents.
+     */
+    labelExtensions?: IDeclarativeLdmObjectExtension[];
 }
 
 /**
@@ -217,6 +229,57 @@ export interface IDeclarativeCalendarGranularity {
 export interface IDeclarativeDatasetExtension {
     id: string;
     workspaceDataFilterReferences?: IDeclarativeWorkspaceDataFilterReference[];
+}
+
+/**
+ * Permissions of an attribute, a fact or a label inherited from a parent workspace.
+ *
+ * @alpha
+ */
+export interface IDeclarativeLdmObjectExtension {
+    id: string;
+    permissions: DeclarativeLdmObjectPermission[];
+}
+
+/**
+ * Name of a permission of an attribute, a fact or a label.
+ *
+ * @alpha
+ */
+export type DeclarativeLdmObjectPermissionName = "EDIT" | "SHARE" | "VIEW";
+
+/**
+ * Permission of an attribute, a fact or a label.
+ *
+ * @alpha
+ */
+export type DeclarativeLdmObjectPermission =
+    | IDeclarativeLdmObjectPermissionForAssignee
+    | IDeclarativeLdmObjectPermissionForAssigneeRule;
+
+/**
+ * Permission of an attribute, a fact or a label for a user or a user group.
+ *
+ * @alpha
+ */
+export interface IDeclarativeLdmObjectPermissionForAssignee {
+    name: DeclarativeLdmObjectPermissionName;
+    assignee: {
+        id: string;
+        type: "user" | "userGroup";
+    };
+}
+
+/**
+ * Permission of an attribute, a fact or a label for all users of the workspace.
+ *
+ * @alpha
+ */
+export interface IDeclarativeLdmObjectPermissionForAssigneeRule {
+    name: DeclarativeLdmObjectPermissionName;
+    assigneeRule: {
+        type: "allWorkspaceUsers";
+    };
 }
 
 /**
@@ -320,6 +383,7 @@ export interface IDeclarativeAttribute {
     labels: IDeclarativeLabel[];
     locale?: string;
     nullValue?: string;
+    permissions?: DeclarativeLdmObjectPermission[] | null;
     sortColumn?: string;
     sortDirection?: DeclarativeAttributeSortDirection;
     sourceColumn?: string;
@@ -352,6 +416,7 @@ export interface IDeclarativeLabel {
     isNullable?: boolean;
     locale?: string;
     nullValue?: string;
+    permissions?: DeclarativeLdmObjectPermission[] | null;
     sourceColumn?: string;
     sourceColumnDataType?: DeclarativeColumnDataType;
     tags?: string[];
@@ -449,6 +514,7 @@ export interface IDeclarativeFact {
     isHidden?: boolean;
     isNullable?: boolean;
     nullValue?: string;
+    permissions?: DeclarativeLdmObjectPermission[] | null;
     sourceColumn?: string;
     sourceColumnDataType?: DeclarativeColumnDataType;
     tags?: string[];

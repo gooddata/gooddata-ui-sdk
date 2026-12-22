@@ -136,15 +136,6 @@ export function sortShareableLabels<T extends { id: string; title: string; isPri
     });
 }
 
-/** Case-insensitive match of an assignee against the picker query (name, or email for users). */
-export function assigneeMatchesQuery(assignee: IAvailableAccessGrantee, query: string): boolean {
-    if (!query) {
-        return true;
-    }
-    const email = assignee.type === "user" ? (assignee.email ?? "") : "";
-    return `${assignee.name} ${email}`.toLowerCase().includes(query);
-}
-
 /** Permission levels from strongest to weakest; the row shows the strongest it holds. */
 const LEVELS_STRONGEST_FIRST = ["EDIT", "SHARE", "VIEW"] as const satisfies ObjectSharePermissionLevel[];
 

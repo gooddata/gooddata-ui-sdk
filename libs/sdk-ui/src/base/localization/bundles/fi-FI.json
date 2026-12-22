@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Peruuta",
     "table.filter.error.tooLarge": "<strong>Virhe:</strong> Valinta liian suurissa suodattimissa — poista joidenkin arvojen valinta ja yritä uudelleen.",
     "table.header.ariaLabel": "Ylätunniste",
+    "table.row.openHint": "Paina Enteriä avataksesi tiedot",
     "table.header.checkbox.ariaLabel": "Valitse toiminto",
     "table.header.menu.ariaLabel": "Toiminnot",
     "table.bulkActions.chooseAction": "Valitse toiminto...",

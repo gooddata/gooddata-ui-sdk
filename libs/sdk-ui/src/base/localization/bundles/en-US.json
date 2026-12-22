@@ -3457,6 +3457,26 @@
         "text": "Add",
         "crowdinContext": "Primary button at the bottom of the OLP add-grantee screen. Confirms granting access to the selected user or group and returns to the main share dialog."
     },
+    "shareDialog.olp.addGranteeDialog.picker.noResults.users": {
+        "text": "No matching users",
+        "crowdinContext": "Shown in the Users tab of the OLP add-grantee search popover when no user matches the search text."
+    },
+    "shareDialog.olp.addGranteeDialog.picker.noResults.groups": {
+        "text": "No matching groups",
+        "crowdinContext": "Shown in the Groups tab of the OLP add-grantee search popover when no user group matches the search text."
+    },
+    "shareDialog.olp.addGranteeDialog.picker.allAdded.users": {
+        "text": "All matching users already have access or are selected.",
+        "crowdinContext": "Shown in the Users tab of the OLP add-grantee search popover when every matching user already has access to the object or is already in the list of selected grantees."
+    },
+    "shareDialog.olp.addGranteeDialog.picker.allAdded.groups": {
+        "text": "All matching groups already have access or are selected.",
+        "crowdinContext": "Shown in the Groups tab of the OLP add-grantee search popover when every matching user group already has access to the object or is already in the list of selected grantees."
+    },
+    "shareDialog.olp.addGranteeDialog.picker.add": {
+        "text": "Add",
+        "crowdinContext": "Button at the bottom of the OLP add-grantee search popover. Adds the checked users and groups to the list of selected grantees below the search field and closes the popover. Nothing is granted yet."
+    },
     "shareDialog.olp.permission.edit": {
         "text": "Can edit & share",
         "crowdinContext": "Permission level in the object-level permissions menu granting the grantee edit and share rights on the shared object. Also shown as the current level on a grantee row."

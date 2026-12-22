@@ -26,6 +26,7 @@ export function ChipActionButton({
     const button = useMemo(() => {
         return (
             <button
+                type="button"
                 data-testid={dataTestId ? `${dataTestId}-action-button` : undefined}
                 aria-describedby={
                     [actionAriaDescribedBy, isTooltipDescription ? tooltipId : undefined]

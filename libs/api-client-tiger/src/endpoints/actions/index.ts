@@ -129,6 +129,21 @@ export {
     type TranslationJob,
     type TranslationJobRequest,
     type TranslationJobProgress,
+    ActionsApi_GetTranslationJobReview,
+    type ActionsApiGetTranslationJobReviewRequest,
+    ActionsApi_GetTranslationJobCsv,
+    type ActionsApiGetTranslationJobCsvRequest,
+    ActionsApi_GetTranslationJobXliff,
+    type ActionsApiGetTranslationJobXliffRequest,
+    ActionsApi_UpdateTranslationJobText,
+    type ActionsApiUpdateTranslationJobTextRequest,
+    ActionsApi_SaveTranslationJob,
+    type ActionsApiSaveTranslationJobRequest,
+    type TranslationJobReview,
+    type TranslationJobText,
+    type TranslationJobTextFieldEnum,
+    type TranslationJobTextStatusEnum,
+    type TranslationJobTextUpdate,
 } from "../../generated/metadata-json-api/index.js";
 
 // Execution Result API

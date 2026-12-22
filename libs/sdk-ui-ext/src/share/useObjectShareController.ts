@@ -117,7 +117,8 @@ export function useObjectShareController(
         status,
         loadError,
         commit,
-        loadOptions,
+        loadGranteePage,
+        grantedIds,
         applyGranteeAdd,
         applyGranteeLevel,
         applyGranteeLock,
@@ -821,7 +822,7 @@ export function useObjectShareController(
             openAddGrantee,
             closeAddGrantee,
             setPendingGrantees,
-            loadOptions,
+            loadGranteePage,
             confirmAddGrantees,
             changePermissionLevel,
             removeGrantee,
@@ -834,7 +835,7 @@ export function useObjectShareController(
         [
             openAddGrantee,
             closeAddGrantee,
-            loadOptions,
+            loadGranteePage,
             confirmAddGrantees,
             changePermissionLevel,
             removeGrantee,
@@ -907,6 +908,7 @@ export function useObjectShareController(
             inheritedLabelIdsByGrantee,
             pendingGeneralAccess,
             pendingGrantees,
+            grantedIds,
         };
     }, [
         subview,
@@ -933,6 +935,7 @@ export function useObjectShareController(
         inheritedLabelIdsByGrantee,
         pendingGeneralAccess,
         pendingGrantees,
+        grantedIds,
     ]);
 
     // Undefined outside draft mode, so an empty draft is not mistaken for a real one.

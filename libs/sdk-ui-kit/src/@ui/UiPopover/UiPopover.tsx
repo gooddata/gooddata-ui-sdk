@@ -65,7 +65,7 @@ export interface IUiPopoverProps {
         ariaHaspopup?: "dialog" | "menu" | "listbox" | "tree" | "grid" | false;
         ariaControls?: AriaAttributes["aria-controls"];
     };
-    width?: "default" | number;
+    width?: "default" | "same-as-anchor" | number;
     disabled?: boolean;
     tabIndex?: number;
     accessibilityConfig?: IAccessibilityConfigBase;
@@ -242,8 +242,8 @@ export function UiPopover({
                     >
                         <div
                             id={id ?? currentId}
-                            className={b()}
-                            style={{ width: width === "default" ? undefined : width }}
+                            className={b({ width: width === "same-as-anchor" ? width : false })}
+                            style={{ width: typeof width === "number" ? width : undefined }}
                             // A portalled popover's keydown still bubbles through the React tree.
                             // Stop it here, so a parent dialog or drawer does not also close on Escape.
                             onKeyDown={(event) => {
@@ -303,6 +303,7 @@ export function UiPopover({
                 );
             }}
             variant="none"
+            width={width === "same-as-anchor" ? width : undefined}
             behaviour="popover"
             triggerBy={triggerBy}
             showArrow={false}

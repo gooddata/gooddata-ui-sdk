@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Abbrechen",
     "table.filter.error.tooLarge": "<strong>Fehler:</strong> Auswahl über Filter zu groß – deaktivieren Sie einige Werte und versuchen Sie es erneut.",
     "table.header.ariaLabel": "Kopfzeile",
+    "table.row.openHint": "Drücken Sie Eingabe, um Details zu öffnen",
     "table.header.checkbox.ariaLabel": "Aktion auswählen",
     "table.header.menu.ariaLabel": "Aktionen",
     "table.bulkActions.chooseAction": "Wählen Sie eine Aktion...",

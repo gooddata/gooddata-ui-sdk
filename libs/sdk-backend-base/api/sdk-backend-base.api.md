@@ -33,7 +33,8 @@ import { IAttributeOrMeasure } from '@gooddata/sdk-model';
 import { IAuthenticatedPrincipal } from '@gooddata/sdk-backend-spi';
 import { IAuthenticationContext } from '@gooddata/sdk-backend-spi';
 import { IAuthenticationProvider } from '@gooddata/sdk-backend-spi';
-import { IAvailableAccessGrantee } from '@gooddata/sdk-model';
+import { IAvailableAssigneesPage } from '@gooddata/sdk-backend-spi';
+import { IAvailableAssigneesQueryOptions } from '@gooddata/sdk-backend-spi';
 import { IBucket } from '@gooddata/sdk-model';
 import { ICatalogAttribute } from '@gooddata/sdk-model';
 import { ICatalogAttributeHierarchy } from '@gooddata/sdk-model';
@@ -901,7 +902,7 @@ export abstract class DecoratedWorkspaceObjectPermissionsService implements IWor
     // (undocumented)
     getAccessList(target: IObjectPermissionsObject): Promise<IObjectAccessList>;
     // (undocumented)
-    getAvailableAssignees(target?: IObjectPermissionsObject): Promise<IAvailableAccessGrantee[]>;
+    getAvailableAssignees(target: IObjectPermissionsObject | undefined, options: IAvailableAssigneesQueryOptions): Promise<IAvailableAssigneesPage>;
     // (undocumented)
     getPermissionsForCurrentUser(target: IObjectPermissionsObject): Promise<AccessGranularPermission[]>;
     // (undocumented)

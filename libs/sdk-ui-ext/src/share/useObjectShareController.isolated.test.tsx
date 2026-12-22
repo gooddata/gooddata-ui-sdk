@@ -26,6 +26,7 @@ import {
     uriRef,
 } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
+import { type UiGranteeAsyncPageLoader } from "@gooddata/sdk-ui-kit";
 import { createTightWaitFor } from "@gooddata/util";
 
 import { objectShareMessages } from "./messages.js";
@@ -95,6 +96,23 @@ const ASSIGNEES: IAvailableAccessGrantee[] = [
     { type: "group", ref: idRef("g1"), name: "Marketing" },
 ];
 
+/** A `getAvailableAssignees` mock that serves the given candidates as one page per kind. */
+function assigneePages(candidates: IAvailableAccessGrantee[]) {
+    return async (_target: unknown, options: { type: IAvailableAccessGrantee["type"] }) => {
+        const items = candidates.filter((a) => a.type === options.type);
+        return { items, hasNextPage: false };
+    };
+}
+
+/** Loads the first picker page of users and of groups, as the opened picker does. */
+async function loadFirstPages(actions: { loadGranteePage: UiGranteeAsyncPageLoader }) {
+    const [users, groups] = await Promise.all([
+        actions.loadGranteePage("user", "", 0),
+        actions.loadGranteePage("group", "", 0),
+    ]);
+    return { users: users.options, groups: groups.options };
+}
+
 /** How the mocked backend answers the caller's workspace permissions. */
 type ManagePermission = false | "reject" | { canManageProject: boolean; canManageVisualizations?: boolean };
 
@@ -157,7 +175,7 @@ function makeService(grants: AccessGranteeDetail[] = [USER_GRANT]): IMockService
     return {
         getAccessList: vi.fn(async () => ({ grants })),
         manageObjectPermissions: vi.fn(async () => undefined),
-        getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+        getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
     };
 }
 
@@ -217,7 +235,7 @@ function makeLabelAwareService(
             return { grants: granted ? [USER_GRANT] : [] };
         }),
         manageObjectPermissions: vi.fn(async () => undefined),
-        getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+        getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
     };
 }
 
@@ -243,7 +261,7 @@ function makeInheritedLabelService(): IMockService {
             };
         }),
         manageObjectPermissions: vi.fn(async () => undefined),
-        getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+        getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
     };
 }
 
@@ -269,7 +287,7 @@ function makeDualGrantLabelService(): IMockService {
             };
         }),
         manageObjectPermissions: vi.fn(async () => undefined),
-        getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+        getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
     };
 }
 
@@ -531,7 +549,7 @@ describe("useObjectShareController", () => {
                 throw new Error("boom");
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET);
         await waitFor(() => expect(result.current.state.status).toBe("error"));
@@ -539,33 +557,31 @@ describe("useObjectShareController", () => {
         expect(result.current.state.grantees).toEqual([]);
     });
 
-    it("loadOptions excludes already-granted ids and filters by query", async () => {
+    it("loadGranteePage returns every match and grantedIds names the granted ones", async () => {
         const { result } = renderController(makeService(), TARGET);
         await waitFor(() => expect(result.current.state.status).toBe("success"));
 
-        const all = await result.current.actions.loadOptions("");
-        expect(all.users.map((u) => u.id)).toEqual(["user:u2"]); // u1 already granted, excluded
+        const all = await loadFirstPages(result.current.actions);
+        // The picker hides granted ids itself; the loader does not leave them out.
+        expect(all.users.map((u) => u.id)).toEqual(["user:u2"]);
         expect(all.groups.map((g) => g.id)).toEqual(["group:g1"]);
-
-        const filtered = await result.current.actions.loadOptions("market");
-        expect(filtered.users).toHaveLength(0);
-        expect(filtered.groups.map((g) => g.id)).toEqual(["group:g1"]);
+        expect([...result.current.state.grantedIds]).toEqual(["user:u1"]);
     });
 
-    it("keeps loadOptions identity stable across calls (no refetch loop)", async () => {
+    it("keeps loadGranteePage identity stable across calls (no refetch loop)", async () => {
         // The async picker re-fires its fetch whenever the loader's identity changes.
-        // loadOptions caches assignee names as a side effect; if that write fed back
+        // loadGranteePage caches assignee names as a side effect; if that write fed back
         // into its own dependencies, every call would produce a new loader and refetch
         // forever. Guard: calling it (and the resulting state updates) must not change
-        // the loadOptions reference.
+        // the loadGranteePage reference.
         const { result } = renderController(makeService(), TARGET);
         await waitFor(() => expect(result.current.state.status).toBe("success"));
 
-        const before = result.current.actions.loadOptions;
+        const before = result.current.actions.loadGranteePage;
         await act(async () => {
-            await result.current.actions.loadOptions("");
+            await loadFirstPages(result.current.actions);
         });
-        expect(result.current.actions.loadOptions).toBe(before);
+        expect(result.current.actions.loadGranteePage).toBe(before);
     });
 
     it("confirmAddGrantees sends granular grants without refetching", async () => {
@@ -614,7 +630,7 @@ describe("useObjectShareController", () => {
 
         // Prime the identity cache deterministically (the on-open fetch also does this).
         await act(async () => {
-            await result.current.actions.loadOptions("");
+            await loadFirstPages(result.current.actions);
         });
         act(() => result.current.actions.openAddGrantee());
         act(() =>
@@ -672,7 +688,7 @@ describe("useObjectShareController", () => {
     });
 
     it("fetches available assignees on demand when the Add picker opens", async () => {
-        // No eager on-open fetch — the picker's loadOptions hits the listing only
+        // No eager on-open fetch — the picker's loadGranteePage hits the listing only
         // when the user actually opens Add, and each option carries its backend ref.
         const svc = makeService([USER_GRANT]);
         const { result } = renderController(svc, TARGET);
@@ -680,9 +696,10 @@ describe("useObjectShareController", () => {
         expect(svc.getAvailableAssignees).not.toHaveBeenCalled();
 
         await act(async () => {
-            await result.current.actions.loadOptions("");
+            await loadFirstPages(result.current.actions);
         });
-        expect(svc.getAvailableAssignees).toHaveBeenCalledTimes(1);
+        // One page of users and one of groups.
+        expect(svc.getAvailableAssignees).toHaveBeenCalledTimes(2);
     });
 
     it("displays a grant with only a raw id by its id, without any assignee fetch", async () => {
@@ -1646,7 +1663,7 @@ describe("useObjectShareController", () => {
                 return Promise.resolve({ grants: [USER_GRANT] });
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const backend = makeBackend(svc);
         const wrapper = ({ children }: PropsWithChildren) => (
@@ -1737,7 +1754,7 @@ describe("useObjectShareController", () => {
                 return { grants: [USER_GRANT] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -1766,7 +1783,7 @@ describe("useObjectShareController", () => {
                 return { grants: [] }; // object + other labels: no grantees
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -1813,7 +1830,7 @@ describe("useObjectShareController", () => {
                 return { grants: granted ? [USER_GRANT] : [] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -1947,7 +1964,7 @@ describe("useObjectShareController", () => {
                 return { grants: ["lbl.primary", "lbl.name"].includes(id) ? [USER_GRANT] : [] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -1983,7 +2000,7 @@ describe("useObjectShareController", () => {
                 return { grants: ["lbl.primary"].includes(id) ? [USER_GRANT] : [] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -2039,7 +2056,7 @@ describe("useObjectShareController", () => {
                 return { grants: ["lbl.primary"].includes(id) ? [USER_GRANT] : [] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -2197,7 +2214,7 @@ describe("useObjectShareController", () => {
                 }
                 return undefined;
             }),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -2387,10 +2404,6 @@ describe("useObjectShareController", () => {
         // overlay entry, not the write that started them. The id becomes offerable
         // exactly when the revoke settles.
         const svc = makeService();
-        svc.getAvailableAssignees = vi.fn(async () => [
-            { type: "user", ref: idRef("u1"), name: "Jane Good", email: "jane@example.com" },
-            ...ASSIGNEES,
-        ]);
         const { result } = renderController(svc, TARGET);
         await waitFor(() => expect(result.current.state.status).toBe("success"));
 
@@ -2403,15 +2416,13 @@ describe("useObjectShareController", () => {
         });
         await waitFor(() => expect(result.current.state.grantees[0]?.pending).toBe("removing"));
 
-        const during = await result.current.actions.loadOptions("");
-        expect(during.users.map((u) => u.id)).not.toContain("user:u1");
+        expect(result.current.state.grantedIds.has("user:u1")).toBe(true);
 
         await act(async () => {
             release();
             await removePromise;
         });
-        const after = await result.current.actions.loadOptions("");
-        expect(after.users.map((u) => u.id)).toContain("user:u1");
+        expect(result.current.state.grantedIds.has("user:u1")).toBe(false);
     });
 
     it("renders one muted row while re-removing a re-added grantee", async () => {
@@ -3073,7 +3084,7 @@ describe("useObjectShareController", () => {
                 return { grants: [USER_GRANT] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -3093,7 +3104,7 @@ describe("useObjectShareController", () => {
                 return { grants: [USER_GRANT] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -3636,7 +3647,7 @@ describe("useObjectShareController write-path scope integrity", () => {
                 return { grants: id === "label.country" ? [USER_GRANT] : [] };
             }),
             manageObjectPermissions: vi.fn(async () => undefined),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.status).toBe("success"));
@@ -3701,7 +3712,7 @@ describe("useObjectShareController write-path scope integrity", () => {
                 }
                 return undefined;
             }),
-            getAvailableAssignees: vi.fn(async () => ASSIGNEES),
+            getAvailableAssignees: vi.fn(assigneePages(ASSIGNEES)),
         };
         const { result } = renderController(svc, TARGET, { labels: LABELS });
         await waitFor(() => expect(result.current.state.selectedLabelIdsByGrantee["user:u1"]).toBeDefined());
@@ -3897,7 +3908,7 @@ describe("useObjectShareController draft mode", () => {
         const { result } = await renderDraft(svc);
 
         await act(async () => {
-            await result.current.actions.loadOptions("");
+            await loadFirstPages(result.current.actions);
         });
 
         expect(svc.getAvailableAssignees).toHaveBeenCalled();
@@ -4125,9 +4136,6 @@ describe("useObjectShareController sole editor", () => {
 
     it("keeps the lock while another editor is still being added", async () => {
         const svc = makeService([OWN_EDIT, VIEWER]);
-        svc.getAvailableAssignees = vi.fn(async () => [
-            { type: "user", ref: idRef("u2"), name: "Marek", email: "marek@example.com", status: "ENABLED" },
-        ]);
         const { result } = renderController(svc, TARGET);
         await waitFor(() => expect(result.current.state.soleEditorGranteeId).toBe("user:self"));
         let release: () => void = () => {};

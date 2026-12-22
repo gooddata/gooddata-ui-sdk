@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "取消",
     "table.filter.error.tooLarge": "<strong>错误：</strong> 过滤器选择范围太大 — 取消选择一些值并重试。",
     "table.header.ariaLabel": "标题",
+    "table.row.openHint": "按 Enter 键打开详情",
     "table.header.checkbox.ariaLabel": "选择操作",
     "table.header.menu.ariaLabel": "操作",
     "table.bulkActions.chooseAction": "选择一个动作...",

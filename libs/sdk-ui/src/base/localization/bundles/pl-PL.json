@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Anuluj",
     "table.filter.error.tooLarge": "<strong>Błąd:</strong> Zbyt duży wybór w filtrach — odznacz niektóre wartości i spróbuj ponownie.",
     "table.header.ariaLabel": "Nagłówek",
+    "table.row.openHint": "Naciśnij Enter, aby otworzyć szczegóły",
     "table.header.checkbox.ariaLabel": "Wybierz akcję",
     "table.header.menu.ariaLabel": "Akcje",
     "table.bulkActions.chooseAction": "Wybierz działanie...",

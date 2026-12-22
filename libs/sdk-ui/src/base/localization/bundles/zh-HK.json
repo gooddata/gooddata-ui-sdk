@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "取消",
     "table.filter.error.tooLarge": "<strong>錯誤：</strong>跨過濾器的選擇太大 — 取消選擇某些值，然後再試一次。",
     "table.header.ariaLabel": "頭波",
+    "table.row.openHint": "按 Enter 開啟詳細資料",
     "table.header.checkbox.ariaLabel": "選動",
     "table.header.menu.ariaLabel": "所作所為",
     "table.bulkActions.chooseAction": "選擇動作...",

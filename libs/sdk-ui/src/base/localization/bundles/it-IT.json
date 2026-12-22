@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Annulla",
     "table.filter.error.tooLarge": "<strong>Errore:</strong> Selezione tra i filtri troppo grande - deselezionare alcuni valori e riprovare.",
     "table.header.ariaLabel": "Intestazione",
+    "table.row.openHint": "Premi Enter per aprire i dettagli",
     "table.header.checkbox.ariaLabel": "Selezionare l'azione",
     "table.header.menu.ariaLabel": "Azioni",
     "table.bulkActions.chooseAction": "Scegliere un'azione...",

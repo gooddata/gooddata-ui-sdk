@@ -11,7 +11,8 @@ import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 
 import { type IUiLabelsChecklistItem } from "../UiLabelsChecklist/UiLabelsChecklist.js";
 
-import { type IUiPickedGrantee, UiGranteeAsyncPicker } from "./UiGranteeAsyncPicker.js";
+import { type IUiPickedGrantee } from "./types.js";
+import { UiGranteeAsyncPicker } from "./UiGranteeAsyncPicker.js";
 
 const JANE: IUiPickedGrantee = {
     id: "u1",
@@ -44,8 +45,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
         const onRemove = vi.fn();
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 onRemove={onRemove}
                 selectedGrantees={[JANE]}
             />,
@@ -59,8 +60,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("does not render a standalone remove (✕) button — removal lives in the menu", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 onRemove={() => {}}
                 selectedGrantees={[JANE]}
             />,
@@ -75,8 +76,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("omits Remove access from the menu when onRemove is not provided", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 selectedGrantees={[JANE]}
             />,
         );
@@ -87,8 +88,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("offers no label drill-in when no labels are passed", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 selectedGrantees={[JANE]}
             />,
         );
@@ -99,8 +100,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("offers no label drill-in when only the locked primary label is passed", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 labels={[LABELS[0]!]}
                 onLabelsChange={() => {}}
                 selectedGrantees={[JANE]}
@@ -113,8 +114,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("offers the label drill-in once a non-primary label is passed, even a locked one", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 labels={[LABELS[0]!, { ...LABELS[1]!, locked: true }]}
                 onLabelsChange={() => {}}
                 selectedGrantees={[JANE]}
@@ -128,8 +129,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
         const onLabelsChange = vi.fn();
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 selectedGrantees={[JANE]}
                 labels={LABELS}
                 onLabelsChange={onLabelsChange}
@@ -152,8 +153,8 @@ describe("UiGranteeAsyncPicker picked-row menu", () => {
     it("renders the grantee's own label scope, keeping the primary label locked in", () => {
         renderWithIntl(
             <UiGranteeAsyncPicker
-                loadOptions={() => Promise.resolve({ groups: [], users: [] })}
-                onSelect={() => {}}
+                loadPage={() => Promise.resolve({ options: [], hasNextPage: false })}
+                onAdd={() => {}}
                 selectedGrantees={[{ ...JANE, labelIds: ["lbl.email"] }]}
                 labels={LABELS}
                 onLabelsChange={() => {}}

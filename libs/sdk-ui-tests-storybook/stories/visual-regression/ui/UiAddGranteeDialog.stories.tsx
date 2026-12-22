@@ -12,7 +12,7 @@ import { type IUiPickedGrantee, UiAddGranteeDialog } from "@gooddata/sdk-ui-kit"
 import { type IStoryParameters, State } from "../../_infra/backstopScenario.js";
 import { wrapWithTheme } from "../themeWrapper.js";
 
-import { loadOptions } from "./_helpers/granteeTestData.js";
+import { loadPage } from "./_helpers/granteeTestData.js";
 
 function Example({ initialPicked = [] as IUiPickedGrantee[] }) {
     const [picked, setPicked] = useState<IUiPickedGrantee[]>(initialPicked);
@@ -28,7 +28,7 @@ function Example({ initialPicked = [] as IUiPickedGrantee[] }) {
             <div className="screenshot-target" style={{ minHeight: 400 }}>
                 <UiAddGranteeDialog
                     isOpen
-                    loadOptions={loadOptions}
+                    loadPage={loadPage}
                     selectedGrantees={picked}
                     onSelectedGranteesChange={handleChange}
                     onBack={action("back")}

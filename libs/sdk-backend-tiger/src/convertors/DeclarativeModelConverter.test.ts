@@ -9,6 +9,19 @@ import { convertDeclarativeLdm } from "./fromBackend/DeclarativeModelConverter.j
 import { convertDeclarativeLdmToBackend } from "./toBackend/DeclarativeModelConverter.js";
 
 const ldm: DeclarativeLdm = {
+    attributeExtensions: [
+        {
+            id: "customer_name",
+            permissions: [
+                { name: "VIEW", assignee: { id: "sales", type: "userGroup" } },
+                { name: "EDIT", assigneeRule: { type: "allWorkspaceUsers" } },
+            ],
+        },
+    ],
+    factExtensions: [{ id: "discount", permissions: [] }],
+    labelExtensions: [
+        { id: "customer_email", permissions: [{ name: "SHARE", assignee: { id: "john", type: "user" } }] },
+    ],
     calendars: {
         fiscal: {
             name: "Fiscal calendar",
@@ -70,6 +83,7 @@ const ldm: DeclarativeLdm = {
                     tags: [],
                     defaultView: { id: "order_name", type: "label" },
                     conditionalFormatting: null,
+                    permissions: [{ name: "VIEW", assigneeRule: { type: "allWorkspaceUsers" } }],
                     labels: [
                         {
                             id: "order_name",
@@ -110,6 +124,7 @@ const ldm: DeclarativeLdm = {
                             sourceColumn: "region_code",
                             sourceColumnDataType: "STRING",
                             valueType: "GEO_AREA",
+                            permissions: null,
                             geoAreaConfig: { collection: { id: "countries", kind: "STATIC" } },
                             isHidden: true,
                         },
@@ -124,6 +139,7 @@ const ldm: DeclarativeLdm = {
                     sourceColumnDataType: "NUMERIC",
                     isNullable: false,
                     tags: ["Money"],
+                    permissions: [{ name: "EDIT", assignee: { id: "finance", type: "userGroup" } }],
                 },
             ],
             aggregatedFacts: [

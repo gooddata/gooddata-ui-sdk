@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "キャンセル",
     "table.filter.error.tooLarge": "<strong>エラー：</strong> フィルター全体の選択範囲が大きすぎます - いくつかの値の選択を解除して再試行してください。",
     "table.header.ariaLabel": "ヘッダー",
+    "table.row.openHint": "Enterキーを押して詳細を開きます",
     "table.header.checkbox.ariaLabel": "アクションを選択",
     "table.header.menu.ariaLabel": "アクション",
     "table.bulkActions.chooseAction": "アクションを選択...",

@@ -940,7 +940,11 @@ export { UiIcon, type IUiIconProps } from "./@ui/UiIcon/UiIcon.js";
 export type { BackgroundType, BackgroundShape } from "./@ui/@types/background.js";
 export { iconPaths } from "./@ui/UiIcon/icons.js";
 export { UiSkeleton, type IUiSkeletonProps } from "./@ui/UiSkeleton/UiSkeleton.js";
-export { UiErrorPage, type IUiErrorPageProps } from "./@ui/UiErrorPage/UiErrorPage.js";
+export {
+    UiErrorPage,
+    type IUiErrorPageProps,
+    type UiErrorPageTitleLevel,
+} from "./@ui/UiErrorPage/UiErrorPage.js";
 export {
     UiRestrictedPlaceholder,
     type IUiRestrictedPlaceholderProps,
@@ -1352,12 +1356,25 @@ export type {
 } from "./@ui/UiAutocomplete/types.js";
 
 export {
+    UiPagedChecklist,
+    type IUiPagedChecklistProps,
+    type IUiPagedChecklistTab,
+    type IUiPagedChecklistList,
+    type IUiPagedChecklistButton,
+    type IUiPagedChecklistHandle,
+} from "./@ui/UiPagedChecklist/UiPagedChecklist.js";
+export { useUiCheckedItems } from "./@ui/UiPagedChecklist/useUiCheckedItems.js";
+
+export {
     UiGranteeAsyncPicker,
     type IUiGranteeAsyncPickerProps,
-    type IUiGranteeAsyncOption,
-    type IUiGranteeAsyncOptions,
-    type IUiPickedGrantee,
 } from "./@ui/UiGranteeAsyncPicker/UiGranteeAsyncPicker.js";
+export type {
+    IUiGranteeAsyncOption,
+    IUiGranteeAsyncPage,
+    IUiPickedGrantee,
+    UiGranteeAsyncPageLoader,
+} from "./@ui/UiGranteeAsyncPicker/types.js";
 
 export { UiCopyButton, type IUiCopyButtonProps } from "./@ui/UiCopyButton/UiCopyButton.js";
 export {

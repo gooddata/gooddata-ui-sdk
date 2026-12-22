@@ -1,12 +1,13 @@
 // (C) 2026 GoodData Corporation
 
 import {
+    type IAvailableAssigneesPage,
+    type IAvailableAssigneesQueryOptions,
     type IObjectPermissionsObject,
     type IWorkspaceObjectPermissionsService,
 } from "@gooddata/sdk-backend-spi";
 import {
     type AccessGranularPermission,
-    type IAvailableAccessGrantee,
     type IGranularAccessGrantee,
     type IObjectAccessList,
 } from "@gooddata/sdk-model";
@@ -37,7 +38,10 @@ export abstract class DecoratedWorkspaceObjectPermissionsService implements IWor
         return this.decorated.manageObjectPermissions(target, grantees);
     }
 
-    public getAvailableAssignees(target?: IObjectPermissionsObject): Promise<IAvailableAccessGrantee[]> {
-        return this.decorated.getAvailableAssignees(target);
+    public getAvailableAssignees(
+        target: IObjectPermissionsObject | undefined,
+        options: IAvailableAssigneesQueryOptions,
+    ): Promise<IAvailableAssigneesPage> {
+        return this.decorated.getAvailableAssignees(target, options);
     }
 }

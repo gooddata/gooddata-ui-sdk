@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "취소",
     "table.filter.error.tooLarge": "<strong>오류:</strong> 필터 선택 범위가 너무 넓습니다. 일부 값을 선택 해제하고 다시 시도하세요.",
     "table.header.ariaLabel": "헤더",
+    "table.row.openHint": "세부 정보를 열려면 Enter 키를 누르세요",
     "table.header.checkbox.ariaLabel": "작업 선택",
     "table.header.menu.ariaLabel": "작업",
     "table.bulkActions.chooseAction": "작업을 선택하세요...",

@@ -24,7 +24,10 @@ import {
     useListWithActionsKeyboardNavigation,
 } from "../../@ui/hooks/useListWithActionsKeyboardNavigation.js";
 import { ScopedIdStore, useScopedIdStoreValue } from "../../@ui/hooks/useScopedId.js";
-import { UiPagedVirtualList } from "../../@ui/UiPagedVirtualList/UiPagedVirtualList.js";
+import {
+    type IUiPagedVirtualListImperativeHandle,
+    UiPagedVirtualList,
+} from "../../@ui/UiPagedVirtualList/UiPagedVirtualList.js";
 import {
     DETAILED_ANNOUNCEMENT_THRESHOLD,
     UiSearchResultsAnnouncement,
@@ -417,7 +420,8 @@ export function InvertableSelectVirtualised<T>(props: IInvertableSelectVirtualis
         return lastItemIndex >= itemsCount - 1;
     }, []);
 
-    const listRef = useRef<{ scrollToItem: (item: unknown) => void }>(null);
+    // The focused item can be undefined; the list then finds nothing to scroll to.
+    const listRef = useRef<IUiPagedVirtualListImperativeHandle<T | undefined>>(null);
 
     const handleFocus = useCallback<FocusEventHandler>(
         (e) => {

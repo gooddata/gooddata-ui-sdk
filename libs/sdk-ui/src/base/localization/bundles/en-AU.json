@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Cancel",
     "table.filter.error.tooLarge": "<strong>Error:</strong> Selection across filters too large — please deselect some values and try again.",
     "table.header.ariaLabel": "Header",
+    "table.row.openHint": "Press Enter to open details",
     "table.header.checkbox.ariaLabel": "Select action",
     "table.header.menu.ariaLabel": "Actions",
     "table.bulkActions.chooseAction": "Select an action...",

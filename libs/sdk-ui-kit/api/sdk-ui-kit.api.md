@@ -6170,9 +6170,10 @@ export interface IUiAddGranteeDialogCardProps {
     dataTestId?: string;
     disabledLevels?: ReadonlyArray<PermissionMenuLevel>;
     disabledTooltip?: string;
+    hiddenGranteeIds?: ReadonlySet<string>;
     initialPermissionLevel?: PermissionMenuLevel;
     labels?: ReadonlyArray<IUiLabelsChecklistItem>;
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    loadPage: UiGranteeAsyncPageLoader;
     onBack: () => void;
     onCancel: () => void;
     onClose: () => void;
@@ -6403,6 +6404,7 @@ export interface IUiAsyncTableTitleAction {
 export interface IUiAsyncTableTitleProps {
     // (undocumented)
     actions: Array<IUiAsyncTableTitleAction>;
+    isWrapping?: boolean;
     // (undocumented)
     onSearch?: (search: string) => void;
     // (undocumented)
@@ -7191,6 +7193,7 @@ export interface IUiErrorPageProps {
     description?: ReactNode;
     // (undocumented)
     title: ReactNode;
+    titleLevel?: UiErrorPageTitleLevel;
 }
 
 // @internal
@@ -7330,11 +7333,9 @@ export interface IUiGranteeAsyncOption {
 }
 
 // @internal
-export interface IUiGranteeAsyncOptions {
-    // (undocumented)
-    groups: IUiGranteeAsyncOption[];
-    // (undocumented)
-    users: IUiGranteeAsyncOption[];
+export interface IUiGranteeAsyncPage {
+    hasNextPage: boolean;
+    options: IUiGranteeAsyncOption[];
 }
 
 // @internal (undocumented)
@@ -7343,12 +7344,13 @@ export interface IUiGranteeAsyncPickerProps {
     dataTestId?: string;
     disabledLevels?: ReadonlyArray<PermissionMenuLevel>;
     disabledTooltip?: string;
+    hiddenGranteeIds?: ReadonlySet<string>;
     labels?: ReadonlyArray<IUiLabelsChecklistItem>;
-    loadOptions: (search: string) => Promise<IUiGranteeAsyncOptions>;
+    loadPage: UiGranteeAsyncPageLoader;
+    onAdd: (options: IUiGranteeAsyncOption[]) => void;
     onLabelsChange?: (grantee: IUiPickedGrantee, selectedLabelIds: string[]) => void;
     onPermissionChange?: (grantee: IUiPickedGrantee, next: PermissionMenuLevel) => void;
     onRemove?: (grantee: IUiPickedGrantee) => void;
-    onSelect: (option: IUiGranteeAsyncOption) => void;
     selectedGrantees?: ReadonlyArray<IUiPickedGrantee>;
 }
 
@@ -8136,8 +8138,82 @@ export interface IUiObjectShareDialogProps extends IUiObjectShareDialogCardProps
     isOpen: boolean;
 }
 
+// @internal
+export interface IUiPagedChecklistButton {
+    // (undocumented)
+    dataId?: string;
+    // (undocumented)
+    dataTestId?: string;
+    // (undocumented)
+    label: string;
+    // (undocumented)
+    onClick: () => void;
+}
+
+// @internal
+export interface IUiPagedChecklistHandle {
+    focusFirstControl: () => void;
+    focusList: () => void;
+}
+
+// @internal
+export interface IUiPagedChecklistList<T> {
+    allHiddenMessage: string;
+    fetchedCount: number;
+    getItemDescription?: (item: T) => string | undefined;
+    // (undocumented)
+    getItemLabel: (item: T) => string;
+    // (undocumented)
+    hasNextPage: boolean;
+    // (undocumented)
+    isError?: boolean;
+    // (undocumented)
+    isItemChecked: (item: T) => boolean;
+    isLoading: boolean;
+    items: T[];
+    // (undocumented)
+    loadNextPage: () => void;
+    nextPageCount?: number;
+    noMatchMessage: string;
+    // (undocumented)
+    onItemToggle: (item: T) => void;
+}
+
+// @internal (undocumented)
+export interface IUiPagedChecklistProps<T, TTabId extends string = string> {
+    // (undocumented)
+    activeTabId: TTabId;
+    addButton: IUiPagedChecklistButton;
+    cancelButton: IUiPagedChecklistButton;
+    errorMessage?: string;
+    // (undocumented)
+    isAddDisabled: boolean;
+    list: IUiPagedChecklistList<T>;
+    listMaxHeight: number;
+    // (undocumented)
+    onTabChange: (tabId: TTabId) => void;
+    // (undocumented)
+    stateHeight?: number;
+    // (undocumented)
+    tabs: ReadonlyArray<IUiPagedChecklistTab<TTabId>>;
+}
+
+// @internal
+export interface IUiPagedChecklistTab<TTabId extends string = string> {
+    // (undocumented)
+    dataId?: string;
+    // (undocumented)
+    dataTestId?: string;
+    // (undocumented)
+    icon: IconType;
+    // (undocumented)
+    id: TTabId;
+    label: string;
+}
+
 // @internal (undocumented)
 export interface IUiPagedVirtualListImperativeHandle<T> {
+    focus: () => void;
     scrollIndexIntoView?: (index: number) => void;
     // (undocumented)
     scrollToItem: (item: T) => void;
@@ -8308,7 +8384,7 @@ export interface IUiPopoverProps {
     // (undocumented)
     triggerBy?: IUiTooltipProps["triggerBy"];
     // (undocumented)
-    width?: "default" | number;
+    width?: "default" | "same-as-anchor" | number;
 }
 
 // @internal (undocumented)
@@ -10494,6 +10570,9 @@ export const UiDropdownIconButton: ForwardRefExoticComponent<IUiDropdownIconButt
 // @internal
 export function UiErrorPage(input: IUiErrorPageProps): JSX.Element;
 
+// @internal (undocumented)
+export type UiErrorPageTitleLevel = "h1" | "h2";
+
 // @internal
 export function UiFiscalCalendarDialog(input: IUiFiscalCalendarDialogProps): JSX.Element;
 
@@ -10524,6 +10603,9 @@ export function UiFocusTrap(input: {
 
 // @internal
 export function UiGeneralAccessRadio(input: IUiGeneralAccessRadioProps): JSX.Element;
+
+// @internal
+export type UiGranteeAsyncPageLoader = (kind: GranteeAvatarKind, search: string, page: number) => Promise<IUiGranteeAsyncPage>;
 
 // @internal
 export function UiGranteeAsyncPicker(input: IUiGranteeAsyncPickerProps): JSX.Element;
@@ -10622,6 +10704,11 @@ export function UiObjectShareDialog(input: IUiObjectShareDialogProps): JSX.Eleme
 
 // @internal
 export function UiObjectShareDialogCard(input: IUiObjectShareDialogCardProps): JSX.Element;
+
+// @internal
+export const UiPagedChecklist: <T extends {
+    id: string;
+}, TTabId extends string = string>(props: IUiPagedChecklistProps<T, TTabId> & RefAttributes<IUiPagedChecklistHandle>) => ReactNode;
 
 // @internal (undocumented)
 export const UiPagedVirtualList: <T>(props: IUiPagedVirtualListProps<T> & RefAttributes<IUiPagedVirtualListImperativeHandle<T>>) => ReactNode;
@@ -11108,6 +11195,15 @@ export const useUiAsyncTableCellControlTabIndex: () => 0 | -1 | undefined;
 
 // @internal
 export const useUiAutofocusConnectors: <T extends HTMLElement = HTMLElement>(input?: IUiAutofocusOptions) => IUiFocusHelperConnectors<T>;
+
+// @internal
+export function useUiCheckedItems<T extends {
+    id: string;
+}>(): {
+    checked: ReadonlyMap<string, T>;
+    toggle: (item: T) => void;
+    clear: () => void;
+};
 
 // @internal (undocumented)
 export const useUiFocusManagerConnectors: <T extends HTMLElement = HTMLElement>(input: Omit<IUiFocusManagerProps, "children">) => IUiFocusHelperConnectors<T>;

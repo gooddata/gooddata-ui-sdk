@@ -14,7 +14,13 @@ import { useAsyncTableSearch } from "../useAsyncTableSearch.js";
 /**
  * @internal
  */
-export function UiAsyncTableTitle({ title, onSearch, renderIcon, actions }: IUiAsyncTableTitleProps) {
+export function UiAsyncTableTitle({
+    title,
+    onSearch,
+    renderIcon,
+    actions,
+    isWrapping = false,
+}: IUiAsyncTableTitleProps) {
     const { renderIconWithWrapper, renderSearchWithWrapper, renderActionsWithWrapper } = useAsyncTableTitle(
         renderIcon,
         onSearch,
@@ -22,7 +28,7 @@ export function UiAsyncTableTitle({ title, onSearch, renderIcon, actions }: IUiA
     );
 
     return (
-        <div className={e("title")}>
+        <div className={e("title", { wrapping: isWrapping })}>
             <h1 className={e("title-text")}>{title}</h1>
             {renderIconWithWrapper()}
             <div className={e("title-divider")}>

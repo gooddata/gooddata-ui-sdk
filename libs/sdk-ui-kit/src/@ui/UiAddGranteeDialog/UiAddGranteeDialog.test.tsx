@@ -11,7 +11,7 @@ import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 import { UiAddGranteeDialog } from "./UiAddGranteeDialog.js";
 
 const baseProps = {
-    loadOptions: () => Promise.resolve({ groups: [], users: [] }),
+    loadPage: () => Promise.resolve({ options: [], hasNextPage: false }),
     selectedGrantees: [] as const,
     onSelectedGranteesChange: () => {},
     onBack: () => {},

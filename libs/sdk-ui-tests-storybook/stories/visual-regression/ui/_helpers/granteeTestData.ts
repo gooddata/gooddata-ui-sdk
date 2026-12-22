@@ -1,7 +1,11 @@
 // (C) 2026 GoodData Corporation
 
 import { idRef } from "@gooddata/sdk-model";
-import { type IUiGranteeAsyncOption, type IUiGranteeAsyncOptions } from "@gooddata/sdk-ui-kit";
+import {
+    type GranteeAvatarKind,
+    type IUiGranteeAsyncOption,
+    type IUiGranteeAsyncPage,
+} from "@gooddata/sdk-ui-kit";
 
 /** Shared grantee fixtures for the UiGranteeAsyncPicker / UiAddGranteeDialog stories. */
 export const ALL: IUiGranteeAsyncOption[] = [
@@ -25,13 +29,14 @@ export const ALL: IUiGranteeAsyncOption[] = [
     },
 ];
 
-export function loadOptions(query: string): Promise<IUiGranteeAsyncOptions> {
+export function loadPage(kind: GranteeAvatarKind, query: string): Promise<IUiGranteeAsyncPage> {
     const q = query.trim().toLowerCase();
-    const matches = q
-        ? ALL.filter((o) => o.name.toLowerCase().includes(q) || o.email?.toLowerCase().includes(q))
-        : ALL;
+    const options = ALL.filter(
+        (o) =>
+            o.kind === kind && (!q || o.name.toLowerCase().includes(q) || o.email?.toLowerCase().includes(q)),
+    );
     return Promise.resolve({
-        groups: matches.filter((o) => o.kind === "group"),
-        users: matches.filter((o) => o.kind === "user"),
+        options,
+        hasNextPage: false,
     });
 }

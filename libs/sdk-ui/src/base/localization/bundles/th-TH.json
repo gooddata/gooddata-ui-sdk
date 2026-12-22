@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "ยกเลิก",
     "table.filter.error.tooLarge": "<strong>ข้อผิดพลาด:</strong> การเลือกข้ามตัวกรองมีจำนวนมากเกินไป — ยกเลิกการเลือกบางค่าแล้วลองอีกครั้ง",
     "table.header.ariaLabel": "ส่วนหัว",
+    "table.row.openHint": "กด Enter เพื่อเปิดรายละเอียด",
     "table.header.checkbox.ariaLabel": "เลือกการดำเนินการ",
     "table.header.menu.ariaLabel": "การดำเนินการ",
     "table.bulkActions.chooseAction": "เลือกการดำเนินการ...",

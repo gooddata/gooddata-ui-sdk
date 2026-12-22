@@ -1261,6 +1261,7 @@
     "table.filter.optionCancel": "Отмена",
     "table.filter.error.tooLarge": "<strong>Ошибка:</strong> Выборка по фильтрам слишком велика — отмените выбор некоторых значений и попробуйте снова.",
     "table.header.ariaLabel": "Заголовок",
+    "table.row.openHint": "Нажмите Enter, чтобы открыть сведения",
     "table.header.checkbox.ariaLabel": "Выберите действие",
     "table.header.menu.ariaLabel": "Действия",
     "table.bulkActions.chooseAction": "Выберите действие...",
