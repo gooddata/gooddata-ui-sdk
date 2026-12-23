@@ -10357,6 +10357,9 @@ export function isRichTextDraggableItem(item: any): item is InsightDraggableItem
 // @internal (undocumented)
 export function isRichTextDraggableListItem(item: any): item is RichTextDraggableListItem;
 
+// @internal
+export function isSafeDrillUrl(url: string | null | undefined, settings?: ISettings): url is string;
+
 // @beta
 export const isScreenSizeChanged: (obj: unknown) => obj is IScreenSizeChanged;
 

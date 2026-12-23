@@ -75,6 +75,7 @@ export function UiResizableSidebarHandle({
     return (
         <button
             type="button"
+            tabIndex={0}
             style={{ "--resizable-sidebar-drag-x": `${isDragging ? dragWidth : width}px` } as CSSProperties}
             className={e("handle", { dragging: isDragging })}
             disabled={!canResize}

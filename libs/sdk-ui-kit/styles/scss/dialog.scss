@@ -114,7 +114,8 @@
         @include typo-mixins.gd-heading-2;
     }
 
-    h3 {
+    h3,
+    h2.gd-typography--h3 {
         @include typo-mixins.gd-heading-3;
     }
 }

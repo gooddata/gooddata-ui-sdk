@@ -73,6 +73,31 @@ describe("ReactButton", () => {
         });
     });
 
+    describe("tab index", () => {
+        it("gives a native button tabindex 0, which WebKit needs for Tab to reach it, whatever tabIndex says", () => {
+            renderButton({ value: "Apply", tabIndex: 3 });
+
+            expect(screen.getByRole("button")).toHaveAttribute("tabindex", "0");
+        });
+
+        it("keeps the disabled native button reachable with Tab", () => {
+            renderButton({ value: "Apply", disabled: true });
+
+            const button = screen.getByRole("button");
+            expect(button).not.toBeDisabled();
+            expect(button).toHaveAttribute("tabindex", "0");
+            expect(button).toHaveAttribute("aria-disabled", "true");
+        });
+
+        it("passes tabIndex to an element that is not a native button", () => {
+            renderButton({ value: "My link", tagName: "a", tabIndex: -1 });
+
+            const link = screen.getByRole("button");
+            expect(link.tagName).toBe("A");
+            expect(link).toHaveAttribute("tabindex", "-1");
+        });
+    });
+
     describe("render button value", () => {
         it("should render simple text value", () => {
             const BUTTON_TEXT = "text value";

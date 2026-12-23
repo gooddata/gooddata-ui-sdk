@@ -3,7 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { idRef, newInsightDefinition } from "@gooddata/sdk-model";
+import { type ISettings, idRef, newInsightDefinition } from "@gooddata/sdk-model";
 
 import { newCatalogMeasureMap, newDisplayFormMap } from "../../../../_staging/metadata/objRefMap.js";
 import {
@@ -14,6 +14,7 @@ import {
     selectEnableMeasureValueFilterKD,
     selectEnableParameters,
     selectIsWhiteLabeled,
+    selectSettings,
 } from "../../../../model/store/config/configSelectors.js";
 import { selectInsightByWidgetRef } from "../../../../model/store/insights/insightsSelectors.js";
 import { selectAttributeFilterConfigsOverrides } from "../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
@@ -48,11 +49,14 @@ function renderEditor({
     enableParameters,
     parameters,
     customUrl = "",
+    settings,
 }: {
     enableParameters: boolean;
     parameters: IWidgetParameterValue[];
     customUrl?: string;
+    settings?: ISettings;
 }) {
+    selected.set(selectSettings, settings);
     selected.set(selectEnableParameters, enableParameters);
     selected.set(selectWidgetParameterValues(widgetRef), parameters);
     selected.set(selectEnableMeasureValueFilterKD, false);
@@ -136,6 +140,63 @@ describe("CustomUrlEditor parameters", () => {
             customUrl: "https://a.com/{parameter(top_n)}/{parameter(gone)}",
         });
 
+        expect(screen.getByText('Invalid placeholders: "gone"')).toBeInTheDocument();
+    });
+});
+
+describe("CustomUrlEditor URL scheme", () => {
+    const renderUrl = (customUrl: string, settings?: ISettings) =>
+        renderEditor({ enableParameters: false, parameters: [], customUrl, settings });
+
+    it.each([
+        ["ftp://example.com/x", "ftp"],
+        ["JavaScript:alert(1)", "JavaScript"],
+        ["localhost:8080/x", "localhost"],
+    ])("warns that the scheme of %j is not allowed and lists the allowed schemes", (customUrl, scheme) => {
+        renderUrl(customUrl);
+
+        expect(
+            screen.getByText(
+                `The URL scheme "${scheme}" is not allowed. Allowed schemes: https, http, mailto, tel`,
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it.each([
+        ["https://example.com/{parameter(x)}"],
+        ["MAILTO:a@example.com"],
+        ["www.example.com/path"],
+        ["{attribute_title(label.url)}"],
+    ])("does not warn about the scheme of %j", (customUrl) => {
+        renderUrl(customUrl);
+
+        expect(screen.queryByText(/is not allowed/)).not.toBeInTheDocument();
+    });
+
+    it("accepts a scheme that the organization adds and lists it for another scheme", () => {
+        const settings: ISettings = { additionalDrillUrlSchemes: { schemes: ["pca"] } };
+        renderUrl("pca://listen/x", settings);
+        expect(screen.queryByText(/is not allowed/)).not.toBeInTheDocument();
+    });
+
+    it("lists the scheme of the organization among the allowed schemes", () => {
+        renderUrl("ftp://x", { additionalDrillUrlSchemes: { schemes: ["pca"] } });
+
+        expect(
+            screen.getByText(
+                'The URL scheme "ftp" is not allowed. Allowed schemes: https, http, mailto, tel, pca',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it("shows the scheme warning together with the warning about invalid placeholders", () => {
+        renderEditor({
+            enableParameters: true,
+            parameters: [topN],
+            customUrl: "ftp://a.com/{parameter(gone)}",
+        });
+
+        expect(screen.getByText(/The URL scheme "ftp" is not allowed/)).toBeInTheDocument();
         expect(screen.getByText('Invalid placeholders: "gone"')).toBeInTheDocument();
     });
 });

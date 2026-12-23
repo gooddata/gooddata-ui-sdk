@@ -34,11 +34,9 @@ describe("loadNotificationChannels", () => {
         async (_, enableNotificationChannelIdentifiers) => {
             const { backend, requestedTypes } = backendWithNotificationChannels(ORGANIZATION_CHANNELS);
 
-            const channels = await loadNotificationChannels(
-                ctxFor(backend),
+            const channels = await loadNotificationChannels(ctxFor(backend), {
                 enableNotificationChannelIdentifiers,
-                false,
-            );
+            });
 
             expect(requestedTypes).toEqual([["smtp", "webhook", "inPlatform"]]);
             expect(channels.map((channel) => channel.id)).toEqual([
@@ -57,11 +55,10 @@ describe("loadNotificationChannels", () => {
         async (_, enableNotificationChannelIdentifiers) => {
             const { backend, requestedTypes } = backendWithNotificationChannels(ORGANIZATION_CHANNELS);
 
-            const channels = await loadNotificationChannels(
-                ctxFor(backend),
+            const channels = await loadNotificationChannels(ctxFor(backend), {
                 enableNotificationChannelIdentifiers,
-                true,
-            );
+                enableS3NotificationChannel: true,
+            });
 
             expect(requestedTypes).toEqual([["smtp", "webhook", "inPlatform", "s3"]]);
             expect(channels.map((channel) => channel.id)).toEqual(

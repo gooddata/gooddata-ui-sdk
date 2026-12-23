@@ -779,18 +779,6 @@ export const selectEnableExportToDocumentStorage: DashboardSelector<boolean> = c
 );
 
 /**
- * Selector for the Amazon S3 notification channels feature flag
- *
- * @internal
- */
-export const selectEnableS3NotificationChannel: DashboardSelector<boolean> = createSelector(
-    selectConfig,
-    (state) => {
-        return Boolean(state.settings?.enableS3NotificationChannel);
-    },
-);
-
-/**
  * Returns the external recipient from the dashboard config
  *
  * @internal
@@ -799,18 +787,6 @@ export const selectExternalRecipient: DashboardSelector<string | undefined> = cr
     selectConfig,
     (state) => {
         return state.externalRecipient;
-    },
-);
-
-/**
- * Returns whether notification channel identifiers are enabled.
- *
- * @internal
- */
-export const selectEnableNotificationChannelIdentifiers: DashboardSelector<boolean> = createSelector(
-    selectConfig,
-    (state) => {
-        return Boolean(state.settings?.enableNotificationChannelIdentifiers);
     },
 );
 

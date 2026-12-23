@@ -10,6 +10,7 @@ import {
     drillToAttributeUrlRequested,
     drillToAttributeUrlResolved,
 } from "../../events/drill.js";
+import { selectSettings } from "../../store/config/configSelectors.js";
 import { selectWidgetDrills } from "../../store/tabs/layout/layoutSelectors.js";
 import { type DashboardContext } from "../../types/commonTypes.js";
 
@@ -39,7 +40,8 @@ export function* drillToAttributeUrlHandler(
         call(resolveDrillToAttributeUrl, cmd.payload.drillDefinition, cmd.payload.drillEvent, ctx),
         call(getDrillToUrlFiltersWithResolvedValues, ctx, cmd.payload.drillEvent.widgetRef!),
     ]);
-    assertSafeDrillUrl(ctx, cmd, resolvedUrl);
+    const settings: SagaReturnType<typeof selectSettings> = yield select(selectSettings);
+    assertSafeDrillUrl(ctx, cmd, resolvedUrl, settings);
 
     const { widgetRef } = cmd.payload.drillEvent;
     const widgetConfiguredDrills = yield select(selectWidgetDrills(widgetRef));

@@ -168,6 +168,7 @@ export function UiMessage({
                 {hasDetail ? (
                     <button
                         type="button"
+                        tabIndex={0}
                         className={e("toggle")}
                         aria-expanded={isExpanded}
                         aria-controls={detailId}
@@ -181,6 +182,7 @@ export function UiMessage({
                 {onClose ? (
                     <button
                         type="button"
+                        tabIndex={0}
                         className={e("close")}
                         aria-label={
                             accessibilityConfig?.closeButtonLabel ??

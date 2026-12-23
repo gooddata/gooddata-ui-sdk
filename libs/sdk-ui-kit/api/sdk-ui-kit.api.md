@@ -1350,7 +1350,6 @@ export interface IButtonProps {
     onClick?(e: MouseEvent_2): void;
     // (undocumented)
     size?: "small" | "medium" | "large";
-    // (undocumented)
     tabIndex?: number;
     // (undocumented)
     tagName?: string;
@@ -1731,6 +1730,7 @@ export interface IConfirmDialogBaseProps extends Omit<IDialogBaseProps, "accessi
     headerLeftButtonRenderer?: () => ReactElement;
     // (undocumented)
     headline?: string;
+    headlineLevel?: "h2" | "h3";
     // (undocumented)
     hideSubmitButton?: boolean;
     // (undocumented)
@@ -1939,6 +1939,9 @@ export function IconSearch(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
 export function IconSettingsGear(input: IIconProps): JSX.Element;
+
+// @internal (undocumented)
+export function IconSftp(input: IIconProps): JSX.Element;
 
 // @internal (undocumented)
 export function IconSimplifiedDashboard(input: IIconProps): JSX.Element;
@@ -6112,6 +6115,7 @@ export interface ITypographyProps {
     tagName: TypographyTagName;
     // (undocumented)
     title?: string;
+    variant?: TypographyTagName;
 }
 
 // @internal (undocumented)
@@ -7064,6 +7068,7 @@ export interface IUiDateProps {
 // @internal (undocumented)
 export interface IUiDialogBodyProps {
     children: ReactNode;
+    isDescription?: boolean;
 }
 
 // @internal (undocumented)
@@ -8039,7 +8044,7 @@ export interface IUiMessageProps {
 
 // @internal (undocumented)
 export interface IUiModalDialogProps {
-    accessibilityConfig?: Pick<IAccessibilityConfigBase, "ariaLabel" | "ariaLabelledBy"> & {
+    accessibilityConfig?: Pick<IAccessibilityConfigBase, "ariaLabel" | "ariaLabelledBy" | "ariaDescribedBy"> & {
         role?: "dialog" | "alertdialog";
     };
     children: ReactNode;
@@ -8706,6 +8711,7 @@ export interface IUiSubmenuHeaderProps {
     title?: string;
     // (undocumented)
     titleId?: string;
+    titleLevel?: "h2" | "h3";
     // (undocumented)
     tooltipText?: string;
     // (undocumented)

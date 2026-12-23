@@ -199,7 +199,8 @@ export function useEndpointPaginator<TEntity, TItem>(
                 convertRef.current,
             );
 
-            if (!mounted.current) {
+            const isFirstPageLoaded = Boolean(endpointCache.current[index]);
+            if (!mounted.current || !isFirstPageLoaded) {
                 return;
             }
 

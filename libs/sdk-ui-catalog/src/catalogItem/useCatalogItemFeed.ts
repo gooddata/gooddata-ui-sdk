@@ -55,13 +55,10 @@ export function useCatalogItemFeed(feedOptions: ICatalogItemFeedOptions) {
         search,
     });
 
-    const totalCountByType = useMemo(() => {
-        const counts = getTotalCountByType(endpoints, totalCounts);
-        for (const item of relatedItems) {
-            counts[item.type] += 1;
-        }
-        return counts;
-    }, [endpoints, totalCounts, relatedItems]);
+    const totalCountByType = useMemo(
+        () => getTotalCountByType(endpoints, totalCounts, relatedItems),
+        [endpoints, totalCounts, relatedItems],
+    );
 
     const refetchObjectType = useCallback(
         (type: ObjectType) => {
@@ -96,7 +93,7 @@ export function useCatalogItemFeed(feedOptions: ICatalogItemFeedOptions) {
     };
 }
 
-function getTotalCountByType(endpoints: FeedEndpoint[], totalCounts: number[]) {
+function getTotalCountByType(endpoints: FeedEndpoint[], totalCounts: number[], relatedItems: ICatalogItem[]) {
     const base = {
         [ObjectTypes.DASHBOARD]: 0,
         [ObjectTypes.VISUALIZATION]: 0,
@@ -109,9 +106,16 @@ function getTotalCountByType(endpoints: FeedEndpoint[], totalCounts: number[]) {
         [ObjectTypes.DOCUMENT]: 0,
     };
 
-    endpoints.forEach((endpoint, idx) => {
-        base[endpoint.type] = totalCounts[idx] ?? 0;
-    });
+    for (const [idx, endpoint] of endpoints.entries()) {
+        const count = totalCounts[idx];
+        if (count === undefined) {
+            return undefined;
+        }
+        base[endpoint.type] = count;
+    }
+    for (const item of relatedItems) {
+        base[item.type] += 1;
+    }
 
     return base;
 }

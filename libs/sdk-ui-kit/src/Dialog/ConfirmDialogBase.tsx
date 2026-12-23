@@ -20,6 +20,7 @@ export const ConfirmDialogBase = memo<IConfirmDialogBaseProps>(function ConfirmD
     isCancelDisabled,
     isPositive,
     headline,
+    headlineLevel = "h3",
     cancelButtonText,
     submitButtonText,
     submitButtonTooltipText,
@@ -75,7 +76,8 @@ export const ConfirmDialogBase = memo<IConfirmDialogBaseProps>(function ConfirmD
                 <div className={headerClassNames}>
                     {headline ? (
                         <Typography
-                            tagName="h3"
+                            tagName={headlineLevel}
+                            variant="h3"
                             className="gd-dialog-header-title"
                             id={accessibilityConfig.titleElementId}
                         >

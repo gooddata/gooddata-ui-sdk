@@ -131,6 +131,16 @@ describe("parameter placeholders of a custom URL drill", () => {
         await expectDrillToFail("{parameter(region)}/?n={parameter(topN)}");
     });
 
+    it("rejects a drill whose parameter starts the URL with a scheme outside the allowlist", async () => {
+        Tester.dispatch(
+            tabsActions.setParameterRuntimeValues({
+                values: [{ ref: regionRef, value: "file:///etc/passwd" }],
+            }),
+        );
+
+        await expectDrillToFail("{parameter(region)}/?n={parameter(topN)}");
+    });
+
     it("resolves the insight value when the chip has no value", async () => {
         clearTopNChipValue();
         setInsightTopNValue(7);

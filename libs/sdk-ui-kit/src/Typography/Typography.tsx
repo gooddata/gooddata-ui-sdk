@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 
 import { type MouseEvent, type ReactNode } from "react";
 
@@ -14,6 +14,10 @@ export type TypographyTagName = "h1" | "h2" | "h3" | "p";
  */
 export interface ITypographyProps {
     tagName: TypographyTagName;
+    /**
+     * Which tag's look to use. Defaults to `tagName`; set it to keep a look while changing the heading level.
+     */
+    variant?: TypographyTagName;
     children: ReactNode;
     className?: string;
     onClick?: (e: MouseEvent) => void;
@@ -24,10 +28,18 @@ export interface ITypographyProps {
 /**
  * @internal
  */
-export function Typography({ tagName: Tag, children, className, title, id, onClick }: ITypographyProps) {
+export function Typography({
+    tagName: Tag,
+    variant = Tag,
+    children,
+    className,
+    title,
+    id,
+    onClick,
+}: ITypographyProps) {
     return (
         <Tag
-            className={cx("gd-typography", `gd-typography--${Tag}`, className)}
+            className={cx("gd-typography", `gd-typography--${variant}`, className)}
             onClick={onClick}
             title={title}
             id={id}

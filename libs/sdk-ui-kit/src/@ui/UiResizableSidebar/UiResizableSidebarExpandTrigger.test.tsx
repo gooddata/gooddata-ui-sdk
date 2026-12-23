@@ -66,4 +66,10 @@ describe("UiResizableSidebarExpandTrigger", () => {
         expect(screen.queryByTestId("trigger")).not.toBeInTheDocument();
         expect(screen.getByTestId("toggle")).toHaveFocus();
     });
+
+    it("has an explicit tabindex, which WebKit needs for Tab to reach it", () => {
+        render(<UiResizableSidebarExpandTrigger label="Expand sidebar" onExpand={vi.fn()} />);
+
+        expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("tabindex", "0");
+    });
 });

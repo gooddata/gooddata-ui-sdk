@@ -577,6 +577,9 @@ export class GeoTokenMissingSdkError extends GoodDataSdkError {
 }
 
 // @internal
+export function getAllowedUrlSchemes(additionalSchemes?: string[]): string[];
+
+// @internal
 export function getAttributeHeaderItemName(attributeHeaderItem: IResultAttributeHeaderItem | undefined): string | null | undefined;
 
 // @internal
@@ -1556,6 +1559,9 @@ export interface IResultMetaMethods {
     // (undocumented)
     measureGroupDescriptor(): IMeasureGroupDescriptor | undefined;
 }
+
+// @internal
+export function isAllowedUrlScheme(url: string, additionalSchemes?: string[]): boolean;
 
 // @public
 export function isAnyPlaceholder<T>(obj: unknown): obj is AnyPlaceholder<T>;

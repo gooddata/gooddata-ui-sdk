@@ -14,7 +14,7 @@ import { UiCheckbox } from "../UiCheckbox/UiCheckbox.js";
 import { UiIcon } from "../UiIcon/UiIcon.js";
 import { UiIconButton } from "../UiIconButton/UiIconButton.js";
 import { UiLink } from "../UiLink/UiLink.js";
-import { useUiDialogContext } from "../UiModalDialog/UiModalDialog.js";
+import { useUiDialogTitleId } from "../UiModalDialog/UiModalDialog.js";
 import { UiSearchableSelect } from "../UiSearchableSelect/UiSearchableSelect.js";
 import { UiSearchableSelectItem } from "../UiSearchableSelect/UiSearchableSelectItem.js";
 import { UiSearchableSelectList } from "../UiSearchableSelect/UiSearchableSelectList.js";
@@ -198,7 +198,7 @@ export function UiFiscalCalendarDialogCard({
     const intl = useIntl();
     const untitledName = intl.formatMessage(messages.untitledName);
     const formId = useId();
-    const dialogContext = useUiDialogContext();
+    const titleId = useUiDialogTitleId();
     const isReadOnly = mode === "view";
     const isLocked = isReadOnly || isSaving;
 
@@ -334,13 +334,13 @@ export function UiFiscalCalendarDialogCard({
             <div className={e("header")}>
                 <UiIcon type="customCalendar" size={16} color="complementary-6" layout="block" />
                 {isLocked ? (
-                    <h2 id={dialogContext?.titleId} className={e("name")}>
+                    <h2 id={titleId} className={e("name")}>
                         {effectiveName}
                     </h2>
                 ) : (
                     <>
                         {/* The dialog is named by its heading; the label next to it only edits that name. */}
-                        <h2 id={dialogContext?.titleId} className={e("hidden")}>
+                        <h2 id={titleId} className={e("hidden")}>
                             {effectiveName}
                         </h2>
                         <EditableLabel

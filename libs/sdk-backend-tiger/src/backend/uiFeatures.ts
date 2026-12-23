@@ -62,6 +62,7 @@ export const TigerFeatureDefinitions = {
     enableExportToDocumentStorage: booleanFeature(false),
     enableNotificationChannelIdentifiers: booleanFeature(false),
     enableS3NotificationChannel: booleanFeature(false),
+    enableSftpNotificationChannel: booleanFeature(false),
     enableDashboardShareDialogLink: booleanFeature(false),
     enableDashboardPartialRendering: booleanFeature(false),
     productionFeatures: jsonFeature<IProductionFeaturesConfig>(),

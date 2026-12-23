@@ -7,7 +7,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { type IAutomationMetadataObject } from "@gooddata/sdk-model";
-import { ToastsCenterContextProvider } from "@gooddata/sdk-ui-kit";
+import { ToastsCenterContextProvider, UiIcon } from "@gooddata/sdk-ui-kit";
 
 import { InternalIntlWrapper } from "../../internal/utils/internalIntlProvider.js";
 
@@ -45,6 +45,41 @@ describe("AutomationIcon tooltip trigger", () => {
         render(<AutomationIcon type="FAILED" automation={automation} />, { wrapper });
 
         expect(screen.getByRole("button", { name: "Show failure details" })).toBeInTheDocument();
+    });
+
+    it("puts a decorative error icon before the failure tooltip title", async () => {
+        const errorIcon = render(<UiIcon type="crossCircle" />).container.querySelector("svg");
+        render(<AutomationIcon type="FAILED" automation={automation} />, { wrapper });
+
+        await act(async () => {
+            screen.getByRole("button", { name: "Show failure details" }).focus();
+        });
+        fireEvent.focus(screen.getByRole("button", { name: "Show failure details" }));
+
+        const titles = await screen.findAllByText("Export failed");
+        const icons = titles.map((title) => title.querySelector("svg")).filter((icon) => icon !== null);
+        expect(icons.length).toBeGreaterThan(0);
+        icons.forEach((icon) => {
+            expect(icon).toHaveClass("gd-ui-kit-icon--color-error");
+            expect(icon.innerHTML).toBe(errorIcon?.innerHTML);
+            expect(icon).toHaveAttribute("aria-hidden", "true");
+        });
+    });
+
+    it("leaves the details tooltip title without an icon", async () => {
+        render(<AutomationIcon type="automationDetails" automation={automation} timezone="UTC" />, {
+            wrapper,
+        });
+
+        await act(async () => {
+            screen.getByRole("button", { name: "Show details" }).focus();
+        });
+        fireEvent.focus(screen.getByRole("button", { name: "Show details" }));
+
+        const titles = await screen.findAllByText("Weekly export");
+        titles.forEach((title) => {
+            expect(title.querySelector("svg")).toBeNull();
+        });
     });
 
     it("does not add a hidden focusable copy of the tooltip actions for screen readers", async () => {

@@ -1,15 +1,20 @@
 // (C) 2026 GoodData Corporation
 
-import { useLayoutEffect, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 
 import { FloatingPortal } from "@floating-ui/react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { IntlProvider } from "react-intl";
 import { describe, expect, it, vi } from "vitest";
+
+import { DEFAULT_LANGUAGE, DEFAULT_MESSAGES } from "@gooddata/sdk-ui";
 
 import { useContainingOverlayZIndex } from "../../Overlay/OverlayContext.js";
 import { UiButton } from "../UiButton/UiButton.js";
 
-import { UiModalDialog } from "./UiModalDialog.js";
+import { UiDialogBody } from "./UiDialogBody.js";
+import { UiDialogHeader } from "./UiDialogHeader.js";
+import { type IUiModalDialogProps, UiModalDialog } from "./UiModalDialog.js";
 
 function RemountedInLayoutEffect() {
     const [ready, setReady] = useState(false);
@@ -388,5 +393,91 @@ describe("UiModalDialog", () => {
 
         await waitFor(() => expect(screen.queryByText("inside")).not.toBeInTheDocument());
         await waitFor(() => expect(del).toHaveFocus());
+    });
+});
+
+function renderDialog(children: ReactNode, accessibilityConfig?: IUiModalDialogProps["accessibilityConfig"]) {
+    render(
+        <IntlProvider locale={DEFAULT_LANGUAGE} messages={DEFAULT_MESSAGES[DEFAULT_LANGUAGE]}>
+            <UiModalDialog isOpen onClose={() => {}} accessibilityConfig={accessibilityConfig}>
+                {children}
+            </UiModalDialog>
+        </IntlProvider>,
+    );
+    return screen.getByRole("dialog");
+}
+
+describe("UiModalDialog accessible name", () => {
+    it("is named by the UiDialogHeader title", () => {
+        expect(renderDialog(<UiDialogHeader title="Settings" />)).toHaveAccessibleName("Settings");
+    });
+
+    it("has no aria-labelledby without a UiDialogHeader", () => {
+        expect(renderDialog(<h2>Own heading</h2>)).not.toHaveAttribute("aria-labelledby");
+    });
+
+    it("drops the aria-labelledby when the UiDialogHeader unmounts", () => {
+        function SwitchableHeader() {
+            const [hasHeader, setHasHeader] = useState(true);
+            return hasHeader ? (
+                <>
+                    <UiDialogHeader title="Settings" />
+                    <button onClick={() => setHasHeader(false)}>hide</button>
+                </>
+            ) : null;
+        }
+        const dialog = renderDialog(<SwitchableHeader />);
+        fireEvent.click(screen.getByRole("button", { name: "hide" }));
+        expect(dialog).not.toHaveAttribute("aria-labelledby");
+    });
+
+    it("keeps the consumer ariaLabel without a UiDialogHeader", () => {
+        expect(renderDialog(<div>content</div>, { ariaLabel: "Custom" })).toHaveAccessibleName("Custom");
+    });
+
+    it("keeps the consumer ariaLabelledBy without a UiDialogHeader", () => {
+        const dialog = renderDialog(<h2 id="external-title">External</h2>, {
+            ariaLabelledBy: "external-title",
+        });
+        expect(dialog).toHaveAccessibleName("External");
+    });
+});
+
+describe("UiModalDialog accessible description", () => {
+    it("is described by the UiDialogBody", () => {
+        expect(renderDialog(<UiDialogBody>Delete it?</UiDialogBody>)).toHaveAccessibleDescription(
+            "Delete it?",
+        );
+    });
+
+    it("has no aria-describedby when the body is not a description", () => {
+        const dialog = renderDialog(<UiDialogBody isDescription={false}>A form</UiDialogBody>);
+        expect(dialog).not.toHaveAttribute("aria-describedby");
+    });
+
+    it("renders a non-describing body with the same element and classes, without the id", () => {
+        renderDialog(
+            <>
+                <UiDialogBody>Describing</UiDialogBody>
+                <UiDialogBody isDescription={false}>Plain</UiDialogBody>
+            </>,
+        );
+        const describing = screen.getByText("Describing");
+        const plain = screen.getByText("Plain");
+        expect(plain.tagName).toBe(describing.tagName);
+        expect(plain.className).toBe(describing.className);
+        expect(describing).toHaveAttribute("id");
+        expect(plain).not.toHaveAttribute("id");
+    });
+
+    it("is described by the consumer ariaDescribedBy instead of a describing body", () => {
+        const dialog = renderDialog(
+            <>
+                <p id="intro">Short intro</p>
+                <UiDialogBody>Whole body</UiDialogBody>
+            </>,
+            { ariaDescribedBy: "intro" },
+        );
+        expect(dialog).toHaveAccessibleDescription("Short intro");
     });
 });

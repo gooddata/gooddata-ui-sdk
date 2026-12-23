@@ -27,6 +27,7 @@ export function ChipActionButton({
         return (
             <button
                 type="button"
+                tabIndex={0}
                 data-testid={dataTestId ? `${dataTestId}-action-button` : undefined}
                 aria-describedby={
                     [actionAriaDescribedBy, isTooltipDescription ? tooltipId : undefined]

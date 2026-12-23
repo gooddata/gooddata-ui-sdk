@@ -61,6 +61,7 @@ export function MessageWithShowMore({ message, shouldShowMore, handleShowMore }:
         <div className="gd-message-text-showmore">
             <MessageElement message={message} type="span" />
             <button
+                tabIndex={0}
                 aria-expanded={shouldShowMore ? "false" : "true"}
                 aria-controls={accessibilityId}
                 className={showMoreLinkClassNames}

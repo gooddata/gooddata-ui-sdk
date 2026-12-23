@@ -97,6 +97,7 @@ import { Save } from "./icons/Save.js";
 import { Schedule } from "./icons/Schedule.js";
 import { Search } from "./icons/Search.js";
 import { SettingsGear } from "./icons/SettingsGear.js";
+import { Sftp } from "./icons/Sftp.js";
 import { SimplifiedDashboard } from "./icons/SimplifiedDashboard.js";
 import { SmallDragHandle } from "./icons/SmallDragHandle.js";
 import { Success } from "./icons/Success.js";
@@ -205,6 +206,7 @@ export const Icon: Record<string, FC<IIconProps>> = {
     Magic,
     Webhook,
     S3,
+    Sftp,
     Schedule,
     Website,
     Widget,

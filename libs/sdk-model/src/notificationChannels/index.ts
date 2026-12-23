@@ -356,6 +356,108 @@ export interface IS3AccessKeyAuth {
 }
 
 /**
+ * Configuration of the server, where the exported files are to be written.
+ *
+ * @remarks
+ * An update writes the whole configuration, so a path left out removes the stored one.
+ * Only a password left out is kept, see {@link ISftpPasswordAuth}.
+ *
+ * @beta
+ */
+export interface ISftpDestinationConfiguration {
+    /**
+     * Host name of the server.
+     */
+    host: string;
+
+    /**
+     * Port the server listens on.
+     */
+    port: number;
+
+    /**
+     * User the files are written as.
+     */
+    username: string;
+
+    /**
+     * Path under which all files are written. No leading or trailing slash.
+     * Leave it out to write into the home directory of the user.
+     */
+    path?: string;
+
+    /**
+     * The server key the user verified.
+     *
+     * @remarks
+     * Left out until the user verifies the key that the server showed, and the form requires it before
+     * it saves. Not a secret: the backend returns it. The backend keeps a stored password only while
+     * the host, the port, the username and this key stay the same.
+     */
+    hostKey?: ISftpHostKey;
+
+    /**
+     * Credentials used to sign in to the server.
+     */
+    auth: ISftpAuth;
+}
+
+/**
+ * Public key the server identifies itself with.
+ *
+ * @example
+ * ```ts
+ * { type: "ssh-ed25519", fingerprint: "SHA256:7GvEm..." }
+ * ```
+ *
+ * @beta
+ */
+export interface ISftpHostKey {
+    /**
+     * Algorithm of the key, as the server names it.
+     */
+    type: string;
+
+    /**
+     * Fingerprint of the key.
+     */
+    fingerprint: string;
+}
+
+/**
+ * Authentication of the SFTP notification channel.
+ *
+ * @beta
+ */
+export type ISftpAuth = ISftpPasswordAuth;
+
+/**
+ * Authentication with the password of the user.
+ *
+ * @beta
+ */
+export interface ISftpPasswordAuth {
+    /**
+     * Type of the authentication.
+     */
+    type: "password";
+
+    /**
+     * The password. The backend never returns it.
+     * Omit the value and set `hasPassword` to true to preserve a stored password when updating the channel.
+     * The backend keeps the stored password only while the host, the port, the username and the host
+     * key stay the same. An update that changes any of them without the password fails, so ask the
+     * user for the password again.
+     */
+    password?: string;
+
+    /**
+     * Flag indicating whether the channel has a stored password.
+     */
+    hasPassword?: boolean;
+}
+
+/**
  * @beta
  */
 export type INotificationChannelMetadataObject =
@@ -424,6 +526,34 @@ export interface INotificationChannelTestResponse {
      * Optional error message in case the test was not successful.
      */
     error?: string;
+    /**
+     * What made the test fail, when the backend names it.
+     *
+     * @remarks
+     * Left out otherwise, and then only the error message speaks.
+     */
+    cause?: INotificationChannelTestCause;
+}
+
+/**
+ * The cause the backend names for a failed test of a notification channel.
+ *
+ * @remarks
+ * A caller that knows the code can offer the user a way out of it, such as verifying the key an SFTP
+ * server showed. A code it does not know leaves the error message of the response to speak.
+ *
+ * @beta
+ */
+export interface INotificationChannelTestCause {
+    /**
+     * Code of the cause, such as `"SFTP_HOST_KEY_UNVERIFIED"`.
+     */
+    code: string;
+
+    /**
+     * The key the SFTP server showed, for the codes that carry one.
+     */
+    hostKey?: ISftpHostKey;
 }
 
 /**

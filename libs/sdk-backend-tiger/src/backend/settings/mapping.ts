@@ -33,8 +33,7 @@ type UnmappedTypes =
     | "QUERY_ENGINE"
     | "EMBEDDING_ORIGINS"
     | "ENABLE_CA_IN_UDF"
-    | "SHARE_CONVERSATIONS_WITH_ORG_ADMINS"
-    | "ADDITIONAL_DRILL_URL_SCHEMES";
+    | "SHARE_CONVERSATIONS_WITH_ORG_ADMINS";
 
 // Only mandatory types
 type MandatoryTypes = Exclude<AllSettingsType, UnmappedTypes>;
@@ -88,6 +87,7 @@ const TYPE_TO_KEY_MAP = {
     DEFAULT_METRIC_VISIBILITY: "defaultMetricVisibility",
     DEFAULT_VISUALIZATION_VISIBILITY: "defaultVisualizationVisibility",
     GRANT_MANAGE_VISUALIZATIONS_WITH_ANALYZE: "grantManageVisualizationsWithAnalyze",
+    ADDITIONAL_DRILL_URL_SCHEMES: "additionalDrillUrlSchemes",
 } as const satisfies Record<MandatoryTypes, keyof ISettings>;
 
 export function mapTypeToKey(

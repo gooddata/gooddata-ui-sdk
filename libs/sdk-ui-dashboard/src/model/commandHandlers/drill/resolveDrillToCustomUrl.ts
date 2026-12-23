@@ -703,7 +703,11 @@ function* getParameterReplacements(
 const createIdentifierReplacement = (
     toBeReplaced: DRILL_TO_URL_PLACEHOLDER,
     replacement = "",
-): IDrillToUrlPlaceholderReplacement => ({ toBeReplaced, replacement, replaceGlobally: true });
+): IDrillToUrlPlaceholderReplacement => ({
+    toBeReplaced,
+    replacement: encodeURIComponent(replacement),
+    replaceGlobally: true,
+});
 
 export function* getInsightIdentifiersReplacements(
     customUrl: string,

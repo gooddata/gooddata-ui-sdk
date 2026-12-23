@@ -4500,8 +4500,8 @@ importers:
         specifier: 2.5.1
         version: 2.5.1
       cron-parser:
-        specifier: 5.9.0
-        version: 5.9.0
+        specifier: 5.10.7
+        version: 5.10.7
       date-fns:
         specifier: 4.1.0
         version: 4.1.0
@@ -5386,8 +5386,8 @@ importers:
         specifier: ^3.3.3
         version: 3.3.3
       cron-parser:
-        specifier: 5.9.0
-        version: 5.9.0
+        specifier: 5.10.7
+        version: 5.10.7
       date-fns:
         specifier: 4.1.0
         version: 4.1.0
@@ -13645,8 +13645,8 @@ packages:
   crelt@1.0.7:
     resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
 
-  cron-parser@5.9.0:
-    resolution: {integrity: sha512-W42Tm/zNt2Z3HTXDoev3nrx+SF3eCaD1rFecnHx0zgwrzhO9I6EcKeB35XaV4FDX64wBXWFbhYLTPvQpvpR1lA==}
+  cron-parser@5.10.7:
+    resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
     engines: {node: '>=18'}
 
   cross-spawn@7.1.2:
@@ -21722,7 +21722,7 @@ snapshots:
 
   crelt@1.0.7: {}
 
-  cron-parser@5.9.0:
+  cron-parser@5.10.7:
     dependencies:
       luxon: 3.7.2
 

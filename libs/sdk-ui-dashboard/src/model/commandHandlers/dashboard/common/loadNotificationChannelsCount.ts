@@ -16,7 +16,7 @@ export async function loadNotificationChannelsCount(
         return 0;
     }
 
-    const typesToLoad = getDestinationTypesToLoad(!!settings?.enableS3NotificationChannel);
+    const typesToLoad = getDestinationTypesToLoad(settings);
 
     try {
         const organization = await backend.organizations().getCurrentOrganization();

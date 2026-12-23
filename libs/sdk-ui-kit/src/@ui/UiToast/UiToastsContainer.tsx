@@ -61,6 +61,7 @@ export function UiToastItem({ toast, onClose }: IUiToastItemProps): ReactNode {
             {toast.action ? (
                 <button
                     type="button"
+                    tabIndex={0}
                     className={e("action")}
                     onClick={() => {
                         toast.action!.onClick();
@@ -72,6 +73,7 @@ export function UiToastItem({ toast, onClose }: IUiToastItemProps): ReactNode {
             ) : null}
             <button
                 type="button"
+                tabIndex={0}
                 className={e("close")}
                 onClick={() => onClose(toast.id)}
                 aria-label={closeLabel}

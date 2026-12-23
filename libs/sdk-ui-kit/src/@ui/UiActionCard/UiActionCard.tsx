@@ -85,7 +85,7 @@ export const UiActionCard = forwardRef<HTMLButtonElement | HTMLAnchorElement, IU
             assistiveText,
             titleLevel: Title = "h3",
             isLoading = false,
-            tabIndex,
+            tabIndex = 0,
             accessibilityConfig,
             dataTestId,
         },

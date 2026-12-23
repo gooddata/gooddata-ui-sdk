@@ -35,15 +35,11 @@ const messages: Record<FilterableObjectType, MessageDescriptor> = defineMessages
 });
 
 type Props = {
-    counter: Record<ObjectType, number>;
+    counter: Record<ObjectType, number> | undefined;
     selectedTypes: ObjectType[];
     enabledObjectTypes: readonly ObjectType[];
     onSelect: (selectedTypes: ObjectType[]) => void;
     ariaLabelledBy?: string;
-    /**
-     * When true (e.g. the catalog failed to load), the counts are not shown in labels and tooltips.
-     */
-    isCountUnavailable?: boolean;
 };
 
 export function ObjectTypeSelect({
@@ -52,7 +48,6 @@ export function ObjectTypeSelect({
     onSelect,
     counter,
     ariaLabelledBy,
-    isCountUnavailable = false,
 }: Props) {
     const intl = useIntl();
     const visibleGroups = FILTER_GROUPS.filter(({ types }) =>
@@ -71,11 +66,11 @@ export function ObjectTypeSelect({
         <UiButtonSegmentedControl role="group" aria-labelledby={ariaLabelledBy}>
             {visibleGroups.map(({ id, types }) => {
                 const isSelected = types.every((type) => selectedTypes.includes(type));
-                const count = types.reduce((sum, type) => sum + counter[type], 0);
-                // When counts could not be loaded, do not claim there are 0 objects.
-                const ariaLabel = isCountUnavailable
-                    ? getObjectTypeLabel(intl, id)
-                    : intl.formatMessage(messages[id], { count });
+                const ariaLabel = counter
+                    ? intl.formatMessage(messages[id], {
+                          count: types.reduce((sum, type) => sum + counter[type], 0),
+                      })
+                    : getObjectTypeLabel(intl, id);
                 return (
                     <div
                         key={id}

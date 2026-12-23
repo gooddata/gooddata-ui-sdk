@@ -386,4 +386,18 @@ describe("UiToast", () => {
 
         expect(screen.getByRole("status")).toHaveTextContent("Plain text");
     });
+
+    it("gives the action and close buttons an explicit tabindex, which WebKit needs for Tab to reach them", () => {
+        const { result } = renderHook(() => useUiToast(), { wrapper });
+        act(() => {
+            result.current.addInfo("Item deleted.", {
+                sticky: true,
+                action: { label: "Undo", onClick: vi.fn() },
+            });
+        });
+        const buttons = within(getToastByKind("info")).getAllByRole("button");
+
+        expect(buttons).toHaveLength(2);
+        buttons.forEach((button) => expect(button).toHaveAttribute("tabindex", "0"));
+    });
 });

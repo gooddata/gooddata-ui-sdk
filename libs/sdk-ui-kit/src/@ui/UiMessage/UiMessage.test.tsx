@@ -134,4 +134,12 @@ describe("UiMessage", () => {
         expect(screen.getByRole("status")).toHaveTextContent("Title");
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
+
+    it("gives the toggle and close buttons an explicit tabindex, which WebKit needs for Tab to reach them", () => {
+        renderMessage({ detail: "More text", onClose: vi.fn() });
+        const buttons = screen.getAllByRole("button");
+
+        expect(buttons).toHaveLength(2);
+        buttons.forEach((button) => expect(button).toHaveAttribute("tabindex", "0"));
+    });
 });

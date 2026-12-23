@@ -51,6 +51,7 @@ export function AutomationIcon({ type, automation, state, timezone }: IAutomatio
         return (
             <AutomationIconTooltip
                 header={failedHeaderText}
+                headerIcon={AUTOMATION_ICON_CONFIGS["FAILED"]}
                 arrowPlacement="bottom"
                 triggerAriaLabel={intl.formatMessage(messages.automationIconTooltipTriggerFailed)}
                 sections={[

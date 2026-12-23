@@ -3,6 +3,7 @@
 import {
     type INotificationChannelIdentifier,
     type INotificationChannelMetadataObject,
+    type ISettings,
 } from "@gooddata/sdk-model";
 
 import { getDestinationTypesToLoad } from "../../store/notificationChannels/notificationChannelsDestinationTypes.js";
@@ -10,14 +11,13 @@ import { type DashboardContext } from "../../types/commonTypes.js";
 
 export function loadNotificationChannels(
     ctx: DashboardContext,
-    enableNotificationChannelIdentifiers: boolean,
-    enableS3NotificationChannel: boolean,
+    settings: ISettings | undefined,
 ): Promise<INotificationChannelIdentifier[] | INotificationChannelMetadataObject[]> {
     const { backend } = ctx;
 
-    const typesToLoad = getDestinationTypesToLoad(enableS3NotificationChannel);
+    const typesToLoad = getDestinationTypesToLoad(settings);
 
-    if (enableNotificationChannelIdentifiers) {
+    if (settings?.enableNotificationChannelIdentifiers) {
         return backend
             .organizations()
             .getCurrentOrganization()

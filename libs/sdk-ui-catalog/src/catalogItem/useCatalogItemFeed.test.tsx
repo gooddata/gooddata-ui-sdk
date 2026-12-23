@@ -355,8 +355,8 @@ describe("useCatalogItemFeed – first-load sequencing", () => {
 
         expect(result.current.items.map((i) => i.identifier)).toEqual(["d1", "m1", "m2"]);
         expect(result.current.totalCount).toBe(4);
-        expect(result.current.totalCountByType[ObjectTypes.DASHBOARD]).toBe(1);
-        expect(result.current.totalCountByType[ObjectTypes.METRIC]).toBe(3);
+        expect(result.current.totalCountByType?.[ObjectTypes.DASHBOARD]).toBe(1);
+        expect(result.current.totalCountByType?.[ObjectTypes.METRIC]).toBe(3);
         expect(result.current.hasNext).toBe(true);
     });
 
@@ -396,6 +396,53 @@ describe("useCatalogItemFeed – first-load sequencing", () => {
 
         expect(result.current.items).toEqual([]);
         expect(result.current.error?.message).toBe("boom");
+        expect(result.current.totalCountByType).toBeUndefined();
+        consoleSpy.mockRestore();
+    });
+
+    it("keeps the counts unknown when only one type is refetched after a failed first load", async () => {
+        const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const { result, stub } = renderFeed({
+            filter: { types: [ObjectTypes.DASHBOARD, ObjectTypes.METRIC] },
+            prepare: (s) => s.setPages(ObjectTypes.DASHBOARD, () => Promise.reject(new Error("boom"))),
+        });
+        await waitForStatus(result, "error");
+
+        stub.setPages(
+            ObjectTypes.METRIC,
+            pagesOf(ObjectTypes.METRIC, [{ items: ["m1"], offset: 0, totalCount: 1 }]),
+        );
+        await act(async () => {
+            await result.current.refetchObjectType(ObjectTypes.METRIC);
+        });
+
+        expect(result.current.totalCountByType).toBeUndefined();
+        consoleSpy.mockRestore();
+    });
+
+    it("keeps the counts unknown when an item is removed after repeated refetches of a failed first load", async () => {
+        const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const { result, stub } = renderFeed({
+            filter: { types: [ObjectTypes.DASHBOARD, ObjectTypes.METRIC] },
+            prepare: (s) => s.setPages(ObjectTypes.DASHBOARD, () => Promise.reject(new Error("boom"))),
+        });
+        await waitForStatus(result, "error");
+
+        stub.setPages(
+            ObjectTypes.METRIC,
+            pagesOf(ObjectTypes.METRIC, [{ items: ["m1", "m2"], offset: 0, totalCount: 2 }]),
+        );
+        await act(async () => {
+            await result.current.refetchObjectType(ObjectTypes.METRIC);
+        });
+        await act(async () => {
+            await result.current.refetchObjectType(ObjectTypes.METRIC);
+        });
+        act(() => {
+            result.current.removeItem({ identifier: "m1", type: ObjectTypes.METRIC });
+        });
+
+        expect(result.current.totalCountByType).toBeUndefined();
         consoleSpy.mockRestore();
     });
 });
@@ -422,6 +469,35 @@ describe("useCatalogItemFeed – next() pagination", () => {
 
         expect(result.current.items.map((i) => i.identifier)).toEqual(["m1", "m2", "m3", "m4"]);
         expect(result.current.hasNext).toBe(false);
+    });
+
+    it("keeps the known counts when the next page fails to load", async () => {
+        const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const { result } = renderFeed({
+            filter: { types: [ObjectTypes.METRIC] },
+            prepare: (stub) =>
+                stub.setPages(ObjectTypes.METRIC, () =>
+                    Promise.resolve({
+                        ...chainPages([
+                            {
+                                items: [catalogEntity(ObjectTypes.METRIC, "m1")],
+                                offset: 0,
+                                totalCount: 2,
+                            },
+                        ]),
+                        next: vi.fn().mockRejectedValue(new Error("boom")),
+                    }),
+                ),
+        });
+        await waitForStatus(result, "success");
+
+        await act(async () => {
+            await result.current.next();
+        });
+
+        expect(result.current.status).toBe("error");
+        expect(result.current.totalCountByType?.[ObjectTypes.METRIC]).toBe(2);
+        consoleSpy.mockRestore();
     });
 
     it("advances across endpoint boundaries when the current endpoint is exhausted", async () => {
@@ -497,6 +573,7 @@ describe("useCatalogItemFeed – reset on filter change", () => {
 
         expect(result.current.status).toBe("loading");
         expect(result.current.items).toEqual([]);
+        expect(result.current.totalCountByType).toBeUndefined();
 
         await waitForStatus(result, "success");
         expect(result.current.items.map((i) => i.identifier)).toEqual(["m1"]);
@@ -538,7 +615,7 @@ describe("useCatalogItemFeed – refetchObjectType", () => {
         });
 
         expect(result.current.items.map((i) => i.identifier)).toEqual(["mA", "mB", "mC", "mD"]);
-        expect(result.current.totalCountByType[ObjectTypes.METRIC]).toBe(4);
+        expect(result.current.totalCountByType?.[ObjectTypes.METRIC]).toBe(4);
     });
 
     it("is a no-op for a type not present in the current endpoint set", async () => {
@@ -603,14 +680,14 @@ describe("useCatalogItemFeed – updateItem / removeItem", () => {
                 ),
         });
         await waitForStatus(result, "success");
-        expect(result.current.totalCountByType[ObjectTypes.METRIC]).toBe(2);
+        expect(result.current.totalCountByType?.[ObjectTypes.METRIC]).toBe(2);
 
         act(() => {
             result.current.removeItem({ identifier: "m1", type: ObjectTypes.METRIC });
         });
 
         expect(result.current.items.map((i) => i.identifier)).toEqual(["m2"]);
-        expect(result.current.totalCountByType[ObjectTypes.METRIC]).toBe(1);
+        expect(result.current.totalCountByType?.[ObjectTypes.METRIC]).toBe(1);
         expect(result.current.totalCount).toBe(1);
     });
 });

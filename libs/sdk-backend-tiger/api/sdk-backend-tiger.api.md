@@ -907,6 +907,10 @@ export const TigerFeatureDefinitions: {
         type: "BOOLEAN";
         defaultValue: boolean;
     };
+    readonly enableSftpNotificationChannel: {
+        type: "BOOLEAN";
+        defaultValue: boolean;
+    };
     readonly enableDashboardShareDialogLink: {
         type: "BOOLEAN";
         defaultValue: boolean;

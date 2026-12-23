@@ -44,4 +44,8 @@ describe("settings mapping", () => {
         expect(unwrapSettingContent(monthOffset)).toEqual(monthOffset);
         expect(unwrapSettingContent(customCalendar)).toEqual(customCalendar);
     });
+
+    it("should map ADDITIONAL_DRILL_URL_SCHEMES to additionalDrillUrlSchemes", () => {
+        expect(mapTypeToKey("ADDITIONAL_DRILL_URL_SCHEMES")).toBe("additionalDrillUrlSchemes");
+    });
 });

@@ -41,6 +41,12 @@ describe("UiResizableSidebar", () => {
         };
     };
 
+    it("gives the resize handle an explicit tabindex, which WebKit needs for Tab to reach it", () => {
+        const { handle } = renderSidebar();
+
+        expect(handle).toHaveAttribute("tabindex", "0");
+    });
+
     it("exposes the width and its bounds on the separator", () => {
         const { handle, sidebar } = renderSidebar();
 

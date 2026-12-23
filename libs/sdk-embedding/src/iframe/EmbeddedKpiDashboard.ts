@@ -259,8 +259,8 @@ export enum GdcKdEventType {
 
     /**
      * Type that represents resolved drill to URL. The event is sent after DrillToUrlStarted event was posted and
-     * it contains the resolved URL. The event also contains an ID which can be matched with ID from
-     * DrillToUrlStarted event.
+     * it contains the resolved URL, or no URL when the drill failed. The event also contains an ID which can
+     * be matched with ID from DrillToUrlStarted event.
      */
     DrillToUrlResolved = "drillToUrlResolved",
 
@@ -1117,7 +1117,12 @@ export interface IKdDrillToUrlStartedDataBody {
  */
 export interface IKdDrillToUrlResolvedDataBody {
     id: string;
-    url: string;
+
+    /**
+     * The resolved URL. The value is undefined when the drill failed, or when the URL is empty or
+     * has a scheme that is not allowed. Do not navigate in that case.
+     */
+    url: string | undefined;
 
     /**
      * Contains date filter and attribute filters set in the dashboard.

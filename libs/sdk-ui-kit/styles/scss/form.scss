@@ -1,4 +1,4 @@
-// (C) 2007-2025 GoodData Corporation
+// (C) 2007-2026 GoodData Corporation
 @use "sass:color";
 @use "Form/_mixins" as form-mixins;
 @use "variables";
@@ -152,6 +152,21 @@ textarea {
 
     &:hover {
         color: variables.$gd-palette-primary-base;
+    }
+}
+
+// Widens the click target to 24px without moving the glyph: the negative margin cancels the
+// padding, whatever sets `right`. The box must stay inside the field's right padding.
+.gd-input-search {
+    .gd-input-icon-clear {
+        padding: 0 4px;
+        margin-right: -4px;
+    }
+
+    &.gd-input-small .gd-input-icon-clear,
+    &.small .gd-input-icon-clear {
+        padding: 0 5px;
+        margin-right: -5px;
     }
 }
 

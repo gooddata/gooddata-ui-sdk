@@ -89,7 +89,7 @@ export const UiActionRow = forwardRef<HTMLButtonElement | HTMLAnchorElement, IUi
             target,
             onClick,
             isLoading = false,
-            tabIndex,
+            tabIndex = 0,
             accessibilityConfig,
             dataTestId,
         },
