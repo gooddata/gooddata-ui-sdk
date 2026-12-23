@@ -11,6 +11,7 @@ import {
     useContext,
     useEffect,
     useId,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -57,17 +58,42 @@ interface IUiDialogContext {
      * cleared when the last one unmounts.
      */
     registerBody: () => () => void;
+    /** Called by useUiDialogTitleId; without a registered title the dialog gets no aria-labelledby. */
+    registerTitle: () => () => void;
     /** The size of the header (title and close button) */
     size: UiModalDialogSize;
 }
 
 const UiDialogContext = createContext<IUiDialogContext | null>(null);
 
+// A count, not a flag: with two titles or bodies mounted, one unmounting must not drop
+// the reference the other still needs.
+function usePresenceCount(): [boolean, () => () => void] {
+    const [count, setCount] = useState(0);
+    const register = useCallback(() => {
+        setCount((n) => n + 1);
+        return () => setCount((n) => n - 1);
+    }, []);
+    return [count > 0, register];
+}
+
 /**
  * @internal
  */
 export function useUiDialogContext(): IUiDialogContext | null {
     return useContext(UiDialogContext);
+}
+
+/**
+ * The id the dialog's `aria-labelledby` points at. Only a dialog whose content calls this gets the reference.
+ *
+ * @internal
+ */
+export function useUiDialogTitleId(): string | undefined {
+    const dialogContext = useUiDialogContext();
+    const registerTitle = dialogContext?.registerTitle;
+    useLayoutEffect(() => registerTitle?.(), [registerTitle]);
+    return dialogContext?.titleId;
 }
 
 /**
@@ -116,12 +142,16 @@ export interface IUiModalDialogProps {
     /** Initial keyboard focus target. Defaults to the first tabbable element. */
     initialFocus?: RefObject<HTMLElement | null>;
     /**
-     * Overrides for the dialog landmark's accessible name. Usually unnecessary —
-     * the landmark auto-wires `aria-labelledby` to the `UiDialogHeader` title
-     * via context. For headerless dialogs, pass `ariaLabel`; to point at an
-     * external title, pass `ariaLabelledBy`.
+     * Overrides for the dialog landmark's accessible name and description. Usually unnecessary —
+     * the landmark auto-wires `aria-labelledby` to the `UiDialogHeader` title and
+     * `aria-describedby` to the `UiDialogBody` via context. For headerless dialogs, pass `ariaLabel`;
+     * to point at an external title, pass `ariaLabelledBy`. `ariaDescribedBy` replaces the body
+     * as the description.
      */
-    accessibilityConfig?: Pick<IAccessibilityConfigBase, "ariaLabel" | "ariaLabelledBy"> & {
+    accessibilityConfig?: Pick<
+        IAccessibilityConfigBase,
+        "ariaLabel" | "ariaLabelledBy" | "ariaDescribedBy"
+    > & {
         /** Use alertdialog for confirmations that require an immediate response. */
         role?: "dialog" | "alertdialog";
     };
@@ -262,15 +292,8 @@ function OpenModalDialog({
     const zIndex = useOverlayZIndexWithRegister();
     const titleId = useId();
     const descriptionId = useId();
-    // Ref-counted so multiple UiDialogBody siblings + dynamic mount/unmount
-    // (multi-step cards, conditional descriptions) keep `aria-describedby` in
-    // sync with whether a description element is actually rendered.
-    const [bodyCount, setBodyCount] = useState(0);
-    const registerBody = useCallback(() => {
-        setBodyCount((n) => n + 1);
-        return () => setBodyCount((n) => n - 1);
-    }, []);
-    const hasBody = bodyCount > 0;
+    const [hasBody, registerBody] = usePresenceCount();
+    const [hasTitle, registerTitle] = usePresenceCount();
 
     const { refs, context } = useFloating({
         open: true,
@@ -378,17 +401,19 @@ function OpenModalDialog({
 
     const isResponsive = sizing === "responsive" && !isFullscreen;
 
-    const ariaLabelledBy =
-        accessibilityConfig?.ariaLabelledBy ?? (accessibilityConfig?.ariaLabel ? undefined : titleId);
+    const autoTitleId = hasTitle && !accessibilityConfig?.ariaLabel ? titleId : undefined;
+    const ariaLabelledBy = accessibilityConfig?.ariaLabelledBy ?? autoTitleId;
+    const ariaDescribedBy = accessibilityConfig?.ariaDescribedBy ?? (hasBody ? descriptionId : undefined);
 
     const dialogContextValue = useMemo(
         (): IUiDialogContext => ({
             titleId,
             descriptionId,
             registerBody,
+            registerTitle,
             size: isFullscreen ? "large" : size,
         }),
-        [titleId, descriptionId, registerBody, isFullscreen, size],
+        [titleId, descriptionId, registerBody, registerTitle, isFullscreen, size],
     );
 
     // Nested kit popovers/menus (UiPopover, UiTooltip, dropdowns) portal
@@ -445,7 +470,7 @@ function OpenModalDialog({
                             aria-modal="true"
                             aria-label={accessibilityConfig?.ariaLabel}
                             aria-labelledby={ariaLabelledBy}
-                            aria-describedby={hasBody ? descriptionId : undefined}
+                            aria-describedby={ariaDescribedBy}
                             {...getFloatingProps()}
                             {...modalOwnerAttributes}
                             onKeyDown={onCardKeyDown}

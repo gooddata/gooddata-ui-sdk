@@ -892,4 +892,10 @@ describe("UiSearchableSelect", async () => {
         expect(screen.getByRole("option", { name: "Option #2" })).toBeVisible();
         expect(onOpenChange).not.toHaveBeenCalled();
     });
+
+    it("gives the trigger an explicit tabindex, which WebKit needs for Tab to reach it", () => {
+        render(<UiSearchableSelect {...requiredProps} />);
+
+        expect(screen.getByRole("button", { name: /Label/ })).toHaveAttribute("tabindex", "0");
+    });
 });

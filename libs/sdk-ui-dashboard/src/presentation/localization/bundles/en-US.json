@@ -2717,6 +2717,10 @@
         "text": "How to create custom URLs?",
         "crowdinContext": "Help link text for URL drill configuration"
     },
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": {
+        "text": "The URL scheme \"{scheme}\" is not allowed. Allowed schemes: {allowedSchemes}",
+        "crowdinContext": "Error message in the custom URL editor of a drill. Shown when the URL starts with a scheme (protocol, such as ftp) that drills cannot open. {scheme} is the scheme that the user typed. {allowedSchemes} is a comma-separated list of scheme names such as https, http, mailto, tel; do not translate the scheme names."
+    },
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": {
         "text": "Invalid placeholders: {invalidParameters}",
         "crowdinContext": "Error message shown when URL contains invalid placeholders"

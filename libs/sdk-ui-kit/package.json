@@ -1,6 +1,6 @@
 {
     "name": "@gooddata/sdk-ui-kit",
-    "version": "11.75.0-alpha.3",
+    "version": "11.75.0-alpha.4",
     "description": "GoodData SDK - UI Building Components",
     "license": "MIT",
     "author": "GoodData Corporation",
@@ -86,7 +86,7 @@
         "@types/unist": "3.0.3",
         "classnames": "2.5.1",
         "copy-to-clipboard": "^3.3.3",
-        "cron-parser": "5.9.0",
+        "cron-parser": "5.10.7",
         "date-fns": "4.1.0",
         "date-fns-tz": "^3.2.0",
         "debounce-promise": "^3.1.2",

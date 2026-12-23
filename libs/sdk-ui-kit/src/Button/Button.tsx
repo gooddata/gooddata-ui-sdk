@@ -142,7 +142,9 @@ export const Button = forwardRef<HTMLElement, IButtonProps>(function Button(
             aria-current={ariaCurrent}
             aria-invalid={ariaInvalid}
             {...ariaDropdownAttributesFromConfig}
-            {...(tagName === "button" ? {} : { tabIndex })}
+            // Native buttons ignore tabIndex: callers pass positive and negative values that must not take effect.
+            // The explicit 0 is there because WebKit's Tab skips buttons without a tabindex.
+            tabIndex={tagName === "button" ? 0 : tabIndex}
             {...(tagName !== "button" || role !== "button" ? { role } : {})}
         >
             <Icon icon={iconLeft} />

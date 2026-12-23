@@ -19,7 +19,7 @@
         white-space: nowrap;
     }
 
-    h3.gd-ui-kit-submenu-header__title-text {
+    :is(h2, h3).gd-ui-kit-submenu-header__title-text {
         margin: 0;
         font-weight: 700;
         color: inherit;
@@ -32,7 +32,7 @@
         height: 35px;
         min-height: 35px;
 
-        h3.gd-ui-kit-submenu-header__title-text {
+        :is(h2, h3).gd-ui-kit-submenu-header__title-text {
             font-size: 11px;
             line-height: normal;
         }
@@ -43,7 +43,7 @@
         height: 36px;
         min-height: 36px;
 
-        h3.gd-ui-kit-submenu-header__title-text {
+        :is(h2, h3).gd-ui-kit-submenu-header__title-text {
             font-size: 11px;
             line-height: normal;
         }
@@ -54,7 +54,7 @@
         height: 40px;
         min-height: 40px;
 
-        h3.gd-ui-kit-submenu-header__title-text {
+        :is(h2, h3).gd-ui-kit-submenu-header__title-text {
             font-size: 11px;
             line-height: normal;
         }

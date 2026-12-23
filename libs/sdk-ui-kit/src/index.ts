@@ -717,6 +717,7 @@ export { Save as IconSave } from "./Icon/icons/Save.js";
 export { Schedule as IconSchedule } from "./Icon/icons/Schedule.js";
 export { Search as IconSearch } from "./Icon/icons/Search.js";
 export { SettingsGear as IconSettingsGear } from "./Icon/icons/SettingsGear.js";
+export { Sftp as IconSftp } from "./Icon/icons/Sftp.js";
 export { SimplifiedDashboard as IconSimplifiedDashboard } from "./Icon/icons/SimplifiedDashboard.js";
 export { SmallDragHandle as IconSmallDragHandle } from "./Icon/icons/SmallDragHandle.js";
 export { Success as IconSuccess } from "./Icon/icons/Success.js";

@@ -85,6 +85,19 @@ describe("UiChip", () => {
         expect(screen.getByRole("button").style.width).toBe("150px");
         measure.mockRestore();
     });
+
+    it("gives the trigger, delete and action buttons an explicit tabindex, which WebKit needs for Tab to reach them", () => {
+        render(
+            <>
+                <UiChip label="Table A" isDeletable onDelete={vi.fn()} />
+                <UiChip label="Table B" isActionable onAction={vi.fn()} />
+            </>,
+        );
+        const buttons = screen.getAllByRole("button");
+
+        expect(buttons).toHaveLength(4);
+        buttons.forEach((button) => expect(button).toHaveAttribute("tabindex", "0"));
+    });
 });
 
 describe("UiChip in a form", () => {

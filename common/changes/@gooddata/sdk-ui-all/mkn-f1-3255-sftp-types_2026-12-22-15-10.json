@@ -1,0 +1,15 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-model: Added the new beta types ISftpDestinationConfiguration, ISftpHostKey, ISftpAuth and ISftpPasswordAuth for the configuration of an SFTP destination, and the feature flag enableSftpNotificationChannel. A failed test of a notification channel can also name what made it fail, in the new beta INotificationChannelTestCause on INotificationChannelTestResponse.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: Added the feature flag enableSftpNotificationChannel, off by default.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

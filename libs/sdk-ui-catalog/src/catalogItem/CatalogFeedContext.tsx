@@ -17,7 +17,6 @@ export interface ICatalogFeedState {
     relatedItemsStatus: AsyncStatus;
     error: Error | null;
     totalCount: number;
-    totalCountByType: Readonly<Record<ObjectType, number>>;
     hasNext: boolean;
 }
 
@@ -30,7 +29,9 @@ export interface ICatalogFeedActions {
 
 const CatalogFeedStateContext = createContext<ICatalogFeedState | null>(null);
 const CatalogFeedActionsContext = createContext<ICatalogFeedActions | null>(null);
-const CatalogFeedCounterContext = createContext<Readonly<Record<ObjectType, number>> | null>(null);
+const CatalogFeedCounterContext = createContext<Readonly<Record<ObjectType, number>> | undefined | null>(
+    null,
+);
 
 export type CatalogFeedProviderProps = PropsWithChildren<{
     backend: IAnalyticalBackend;
@@ -62,10 +63,9 @@ export function CatalogFeedProvider({ children, ...props }: CatalogFeedProviderP
             relatedItemsStatus,
             error,
             totalCount,
-            totalCountByType,
             hasNext,
         }),
-        [items, status, relatedItems, relatedItemsStatus, error, totalCount, totalCountByType, hasNext],
+        [items, status, relatedItems, relatedItemsStatus, error, totalCount, hasNext],
     );
 
     const actions = useMemo<ICatalogFeedActions>(
@@ -99,13 +99,13 @@ export function useCatalogFeedActions(): ICatalogFeedActions {
     return getCatalogFeedContext(actions, "useCatalogFeedActions");
 }
 
-export function useCatalogFeedCounter(): Readonly<Record<ObjectType, number>> {
+export function useCatalogFeedCounter(): Readonly<Record<ObjectType, number>> | undefined {
     const counter = useContext(CatalogFeedCounterContext);
     return getCatalogFeedContext(counter, "useCatalogFeedCounter");
 }
 
 function getCatalogFeedContext<T>(value: T | null, hookName: string): T {
-    if (!value) {
+    if (value === null) {
         throw new Error(`${hookName} must be used within CatalogFeedProvider`);
     }
     return value;

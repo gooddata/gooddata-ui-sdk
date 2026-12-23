@@ -162,6 +162,7 @@ export function UiSearchableSelect<T>({
                 }
             }}
             type="button"
+            tabIndex={0}
             onClick={onClick}
             {...ariaAttributes}
             {...accessibilityConfigToAttributes(accessibilityConfig)}

@@ -84,6 +84,7 @@ import {
     IconSchedule,
     IconSearch,
     IconSettingsGear,
+    IconSftp,
     IconSimplifiedDashboard,
     IconStackedArea,
     IconSuccess,
@@ -392,6 +393,9 @@ function IconsTest(_props: { children?: ReactNode }) {
                     </IconWrapper>
                     <IconWrapper name="Webhook">
                         <IconWebhook color="#00f" />
+                    </IconWrapper>
+                    <IconWrapper name="Sftp">
+                        <IconSftp color="#00f" />
                     </IconWrapper>
                     <IconWrapper name="Schedule">
                         <IconSchedule color="#00f" />

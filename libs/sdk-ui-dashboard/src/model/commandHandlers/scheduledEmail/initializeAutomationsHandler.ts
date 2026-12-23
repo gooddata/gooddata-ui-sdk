@@ -76,14 +76,13 @@ import {
 } from "../../store/catalog/catalogSelectors.js";
 import {
     selectEnableDashboardPartialRendering,
-    selectEnableNotificationChannelIdentifiers,
     selectEnableParameters,
-    selectEnableS3NotificationChannel,
     selectExternalRecipient,
     selectFocusObject,
     selectIsExport,
     selectIsReadOnly,
     selectOpenAutomationOnLoad,
+    selectSettings,
 } from "../../store/config/configSelectors.js";
 import {
     selectAllDashboardFiltersWithoutCrossFiltering,
@@ -128,12 +127,7 @@ export function* initializeAutomationsHandler(
     const user: ReturnType<typeof selectCurrentUser> = yield select(selectCurrentUser);
     const canManageAutomations: ReturnType<typeof selectCanManageWorkspace> =
         yield select(selectCanManageWorkspace);
-    const enableNotificationChannelIdentifiers: ReturnType<
-        typeof selectEnableNotificationChannelIdentifiers
-    > = yield select(selectEnableNotificationChannelIdentifiers);
-    const enableS3NotificationChannel: ReturnType<typeof selectEnableS3NotificationChannel> = yield select(
-        selectEnableS3NotificationChannel,
-    );
+    const settings: ReturnType<typeof selectSettings> = yield select(selectSettings);
     const automationsInitialized: ReturnType<typeof selectAutomationsIsInitialized> = yield select(
         selectAutomationsIsInitialized,
     );
@@ -179,12 +173,7 @@ export function* initializeAutomationsHandler(
                 includeUnavailableReferences: isPartialRenderingEnabled,
             }),
             call(loadWorkspaceAutomationsCount, ctx),
-            call(
-                loadNotificationChannels,
-                ctx,
-                enableNotificationChannelIdentifiers,
-                enableS3NotificationChannel,
-            ),
+            call(loadNotificationChannels, ctx, settings),
         ]);
 
         const targetAutomation = automationId ? automations.find((a) => a.id === automationId) : undefined;

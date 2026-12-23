@@ -497,6 +497,14 @@ export interface IPermanentSettings {
     activeCalendars?: IActiveCalendars;
 
     /**
+     * URL schemes that drills to URL may open besides https, http, mailto and tel.
+     * The organization administrator sets them. The schemes javascript, vbscript and data are never allowed.
+     *
+     * @alpha
+     */
+    additionalDrillUrlSchemes?: { schemes: string[] };
+
+    /**
      * Locale code to use for metadata.
      */
     metadataLocale?: string;
@@ -950,6 +958,11 @@ export interface IFeatureFlags {
      * Enable Amazon S3 notification channels.
      */
     enableS3NotificationChannel?: boolean;
+
+    /**
+     * Enable SFTP notification channels.
+     */
+    enableSftpNotificationChannel?: boolean;
 
     /**
      * Enable dashboard share dialog link

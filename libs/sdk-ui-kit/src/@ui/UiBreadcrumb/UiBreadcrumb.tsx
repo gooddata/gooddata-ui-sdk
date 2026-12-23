@@ -103,6 +103,7 @@ export const UiBreadcrumb = forwardRef<HTMLDivElement, IUiBreadcrumbProps>(
                                     refs.current[index] = item;
                                 }}
                                 className={e("item")}
+                                tabIndex={0}
                                 aria-label={item.accessibilityConfig?.ariaLabel ?? item.label}
                                 aria-labelledby={item.accessibilityConfig?.ariaLabelledBy}
                                 aria-describedby={item.accessibilityConfig?.ariaDescribedBy}

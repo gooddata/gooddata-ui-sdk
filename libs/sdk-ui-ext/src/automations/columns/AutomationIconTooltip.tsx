@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 
-import { UiIconButton, UiTooltip, useUiAsyncTableCellControlTabIndex } from "@gooddata/sdk-ui-kit";
+import { UiIcon, UiIconButton, UiTooltip, useUiAsyncTableCellControlTabIndex } from "@gooddata/sdk-ui-kit";
 
 import { bem } from "../../notificationsPanel/bem.js";
 import { type IAutomationIconTooltipProps } from "../types.js";
@@ -11,14 +11,20 @@ const { b, e } = bem("gd-ui-ext-automation-icon-tooltip");
 
 function AutomationIconTooltipCore({
     header,
+    headerIcon,
     content,
     sections,
     isInteractive,
-}: Pick<IAutomationIconTooltipProps, "header" | "content" | "sections"> & { isInteractive: boolean }) {
+}: Pick<IAutomationIconTooltipProps, "header" | "headerIcon" | "content" | "sections"> & {
+    isInteractive: boolean;
+}) {
     return (
         <div className={b()}>
             <div>
-                <div className={e("header")}>{header}</div>
+                <div className={e("header")}>
+                    {headerIcon ? <UiIcon {...headerIcon} layout="block" /> : null}
+                    {header}
+                </div>
                 {content ? <div className={e("content-header")}>{content}</div> : null}
             </div>
             {sections.map((section, index) => (
@@ -50,6 +56,7 @@ function AutomationIconTooltipCore({
 
 export function AutomationIconTooltip({
     header,
+    headerIcon,
     content,
     sections,
     children,
@@ -83,6 +90,7 @@ export function AutomationIconTooltip({
             content={({ type }) => (
                 <AutomationIconTooltipCore
                     header={header}
+                    headerIcon={headerIcon}
                     content={content}
                     sections={sections}
                     isInteractive={type === "live"}

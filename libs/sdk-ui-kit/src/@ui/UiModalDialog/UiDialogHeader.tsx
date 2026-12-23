@@ -8,7 +8,7 @@ import { commonDialogMessages } from "../../locales.js";
 import { bem } from "../@utils/bem.js";
 import { UiIconButton } from "../UiIconButton/UiIconButton.js";
 
-import { useUiDialogContext } from "./UiModalDialog.js";
+import { useUiDialogContext, useUiDialogTitleId } from "./UiModalDialog.js";
 
 const { b, e } = bem("gd-ui-kit-dialog-header");
 
@@ -33,10 +33,11 @@ export function UiDialogHeader({ title, onClose, leading }: IUiDialogHeaderProps
     const intl = useIntl();
     const dialogContext = useUiDialogContext();
     const size = dialogContext?.size ?? "default";
+    const titleId = useUiDialogTitleId();
     return (
         <div className={b({ size })}>
             {leading ? <span className={e("leading")}>{leading}</span> : null}
-            <h2 id={dialogContext?.titleId} className={e("title", { size })}>
+            <h2 id={titleId} className={e("title", { size })}>
                 {title}
             </h2>
             {onClose ? (

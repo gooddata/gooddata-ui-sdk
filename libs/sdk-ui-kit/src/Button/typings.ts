@@ -40,6 +40,9 @@ export interface IButtonProps {
     dataTestId?: string;
     className?: string;
     disabled?: boolean;
+    /**
+     * Ignored when tagName is "button": a native button always gets tabindex 0.
+     */
     tabIndex?: number;
     tagName?: string;
     title?: string;

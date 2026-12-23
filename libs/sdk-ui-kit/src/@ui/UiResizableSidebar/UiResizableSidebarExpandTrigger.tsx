@@ -54,6 +54,7 @@ export function UiResizableSidebarExpandTrigger({
     return (
         <button
             type="button"
+            tabIndex={0}
             className={e("expand-trigger")}
             aria-label={label}
             data-testid={dataTestId}

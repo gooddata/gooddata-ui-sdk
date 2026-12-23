@@ -1,0 +1,10 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: Drill to URL now opens only https, http, mailto and tel links, plus the schemes that the organization adds with the additionalDrillUrlSchemes setting, and URL-encodes identifier placeholders such as {widget_id}.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

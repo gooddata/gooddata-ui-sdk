@@ -4256,6 +4256,7 @@ export interface IFeatureFlags {
     enableSecondGranularities?: boolean;
     enableSemanticConditionalFormatting?: boolean;
     enableSemanticSearch?: boolean;
+    enableSftpNotificationChannel?: boolean;
     // (undocumented)
     enableSingleStoreDataSource?: boolean;
     enableSlidesExport?: boolean;
@@ -5577,8 +5578,15 @@ export interface INotificationChannelMetadataObjectBase {
 // @beta (undocumented)
 export type INotificationChannelMetadataObjectDefinition = IWebhookNotificationChannelMetadataObjectDefinition | ISmtpNotificationChannelMetadataObjectDefinition | IInPlatformNotificationChannelMetadataObjectDefinition | IS3NotificationChannelMetadataObjectDefinition;
 
+// @beta
+export interface INotificationChannelTestCause {
+    code: string;
+    hostKey?: ISftpHostKey;
+}
+
 // @beta (undocumented)
 export interface INotificationChannelTestResponse {
+    cause?: INotificationChannelTestCause;
     error?: string;
     successful: boolean;
 }
@@ -5981,6 +5989,10 @@ export interface IPermanentSettings {
     activeCalendars?: IActiveCalendars;
     activeLlmProvider?: ILlmActiveProvider;
     ADCatalogGroupsExpanded?: boolean;
+    // @alpha
+    additionalDrillUrlSchemes?: {
+        schemes: string[];
+    };
     aiRateLimit?: IAiRateLimit;
     alertDefault?: IAlertDefault;
     allowUnsafeFlexConnectEndpoints?: boolean;
@@ -7701,6 +7713,32 @@ export function isFiscalYearDefaultCalendar(fiscalYear: unknown): fiscalYear is 
 
 // @public
 export function isFiscalYearMonthOffset(fiscalYear: unknown): fiscalYear is IFiscalYearMonthOffset;
+
+// @beta
+export type ISftpAuth = ISftpPasswordAuth;
+
+// @beta
+export interface ISftpDestinationConfiguration {
+    auth: ISftpAuth;
+    host: string;
+    hostKey?: ISftpHostKey;
+    path?: string;
+    port: number;
+    username: string;
+}
+
+// @beta
+export interface ISftpHostKey {
+    fingerprint: string;
+    type: string;
+}
+
+// @beta
+export interface ISftpPasswordAuth {
+    hasPassword?: boolean;
+    password?: string;
+    type: "password";
+}
 
 // @alpha (undocumented)
 export const isGenericGranularity: (g: string | undefined) => boolean;

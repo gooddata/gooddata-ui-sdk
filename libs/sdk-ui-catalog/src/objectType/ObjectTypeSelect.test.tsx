@@ -72,7 +72,7 @@ describe("ObjectTypeSelect", () => {
         render(
             <ObjectTypeSelect
                 {...commonProps}
-                isCountUnavailable
+                counter={undefined}
                 enabledObjectTypes={[...commonProps.enabledObjectTypes, "parameter", "document"]}
             />,
             { wrapper },

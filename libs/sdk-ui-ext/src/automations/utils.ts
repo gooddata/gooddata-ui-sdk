@@ -12,6 +12,7 @@ import {
     type IAutomationMetadataObject,
     type IAutomationRecipient,
     type IExportDefinitionMetadataObject,
+    type NotificationChannelDestinationType,
     isExportDefinitionVisualizationObjectRequestPayload,
 } from "@gooddata/sdk-model";
 import {
@@ -82,14 +83,27 @@ export const isAutomationRestricted = (automation: IAutomationMetadataObject): b
     !!automation.unavailable?.some((reference) => reference.reason === "forbidden");
 
 /**
- * Whether the automation's destination delivers anything to its recipients. An Amazon S3 destination
- * writes to a bucket and sends its recipients nothing. The backend runs an S3 export for its creator even
- * when no recipient is left, so unsubscribing would not stop the export.
+ * Whether a destination of each type delivers anything to the automation's recipients. An Amazon S3
+ * destination writes to a bucket and sends its recipients nothing. The backend runs an S3 export for its
+ * creator even when no recipient is left, so unsubscribing would not stop the export.
+ */
+const DELIVERS_TO_RECIPIENTS: Record<NotificationChannelDestinationType, boolean> = {
+    smtp: true,
+    webhook: true,
+    inPlatform: true,
+    s3: false,
+};
+
+/**
+ * Whether the automation's destination delivers anything to its recipients. An automation whose
+ * destination type is not known delivers to them.
  *
  * @internal
  */
-export const deliversToRecipients = (automation: IAutomationMetadataObject): boolean =>
-    automation.notificationChannelDestinationType !== "s3";
+export const deliversToRecipients = (automation: IAutomationMetadataObject): boolean => {
+    const destinationType = automation.notificationChannelDestinationType;
+    return destinationType === undefined || DELIVERS_TO_RECIPIENTS[destinationType];
+};
 
 export const defaultEditAutomation = (
     automation: IAutomationMetadataObject,

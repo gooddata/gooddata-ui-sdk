@@ -30,11 +30,14 @@ export interface IUiSubmenuHeaderProps {
     backgroundColor?: string;
     height?: SizeSmall | SizeMedium | SizeLarge;
     titleId?: string;
+    /**
+     * Heading element of the title. Defaults to `"h3"`; the title looks the same either way.
+     */
+    titleLevel?: "h2" | "h3";
 }
 
 /**
  * Unified submenu header: optional back button, title, and optional close button.
- * Title can render as Typography h3 or ShortenedText h3.
  * @internal
  */
 export function UiSubmenuHeader({
@@ -50,6 +53,7 @@ export function UiSubmenuHeader({
     backgroundColor,
     height = "medium",
     titleId,
+    titleLevel = "h3",
 }: IUiSubmenuHeaderProps) {
     const heightClass = cx({
         "gd-ui-kit-submenu-header--large": height === "large",
@@ -81,7 +85,7 @@ export function UiSubmenuHeader({
             <div className={cx("gd-ui-kit-submenu-header__title")} data-testid="drill-filters-section">
                 {useShortenedTitle ? (
                     <ShortenedText
-                        tagName={"h3"}
+                        tagName={titleLevel}
                         className={cx("gd-ui-kit-submenu-header__title-text")}
                         id={titleId}
                     >
@@ -89,7 +93,8 @@ export function UiSubmenuHeader({
                     </ShortenedText>
                 ) : (
                     <Typography
-                        tagName="h3"
+                        tagName={titleLevel}
+                        variant="h3"
                         className={cx("gd-ui-kit-submenu-header__title-text")}
                         id={titleId}
                     >

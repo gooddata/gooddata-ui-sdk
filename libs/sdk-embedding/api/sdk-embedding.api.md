@@ -731,8 +731,7 @@ export interface IKdDrillToUrlResolvedDataBody {
     id: string;
     // (undocumented)
     resolvedFilterValues?: IResolvedFilterValues;
-    // (undocumented)
-    url: string;
+    url: string | undefined;
 }
 
 // @public (undocumented)

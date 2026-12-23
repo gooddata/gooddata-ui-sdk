@@ -539,6 +539,7 @@ export {
 } from "./base/url/dashboardUrl.js";
 export { resolveDashboardUrlTemplate } from "./base/url/dashboardUrlTemplate.js";
 export { navigate } from "./base/url/navigate.js";
+export { getAllowedUrlSchemes, isAllowedUrlScheme } from "./base/url/urlSchemes.js";
 export { compressForUrl, decompressFromUrl } from "./base/url/compression.js";
 
 // Execution

@@ -155,7 +155,7 @@ describe("drillToDashboardHandler parameter inheritance", () => {
             "GDC.DASH/EVT.DRILL.DRILL_TO_CUSTOM_URL.RESOLVED",
         );
         expect(event.payload.url).toBe(
-            `https://example.com/reference-workspace/${SimpleDashboardIdentifier}/${objRefToString(SimpleSortedTableWidgetRef)}?metric=ALL&workspace=reference-workspace`,
+            `https://example.com/reference-workspace/${SimpleDashboardIdentifier}/${encodeURIComponent(objRefToString(SimpleSortedTableWidgetRef))}?metric=ALL&workspace=reference-workspace`,
         );
     });
 

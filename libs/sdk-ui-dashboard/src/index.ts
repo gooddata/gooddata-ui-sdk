@@ -26,6 +26,9 @@ export {
 // TODO remove export after values resolver call from KD is obsolete
 export { resolveFilterValues } from "./model/commandHandlers/drill/common/filterValuesResolver.js";
 
+// shared with the drill-to-URL sink of the dashboards runtime
+export { isSafeDrillUrl } from "./model/commandHandlers/drill/assertSafeDrillUrl.js";
+
 // exported for hosts that preload the dashboard themselves (KD)
 export { getDashboardLoadReferenceTypes } from "./model/commandHandlers/dashboard/initializeDashboardHandler/loadUnavailableReferences.js";
 

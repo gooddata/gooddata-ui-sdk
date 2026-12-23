@@ -1,7 +1,7 @@
 // (C) 2021-2026 GoodData Corporation
 
 import { type SagaIterator } from "redux-saga";
-import { type SagaReturnType, all, call, put } from "redux-saga/effects";
+import { type SagaReturnType, all, call, put, select } from "redux-saga/effects";
 
 import { type IDrillToCustomUrl } from "../../commands/drill.js";
 import {
@@ -9,6 +9,7 @@ import {
     drillToCustomUrlRequested,
     drillToCustomUrlResolved,
 } from "../../events/drill.js";
+import { selectSettings } from "../../store/config/configSelectors.js";
 import { type DashboardContext } from "../../types/commonTypes.js";
 
 import { assertSafeDrillUrl } from "./assertSafeDrillUrl.js";
@@ -44,7 +45,8 @@ export function* drillToCustomUrlHandler(
         ),
         call(getDrillToUrlFiltersWithResolvedValues, ctx, cmd.payload.drillEvent.widgetRef!),
     ]);
-    assertSafeDrillUrl(ctx, cmd, resolvedUrl);
+    const settings: SagaReturnType<typeof selectSettings> = yield select(selectSettings);
+    assertSafeDrillUrl(ctx, cmd, resolvedUrl, settings);
 
     return drillToCustomUrlResolved(
         ctx,

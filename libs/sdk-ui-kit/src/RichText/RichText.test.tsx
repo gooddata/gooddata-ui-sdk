@@ -41,6 +41,12 @@ describe("RichText", () => {
         expect(container.querySelector("h1")).toBeNull();
     });
 
+    it("gives a link an explicit tabindex, which WebKit needs for Tab to reach it", async () => {
+        renderRichText({ value: "[Docs](https://example.com)" });
+
+        expect(await screen.findByRole("link", { name: "Docs" })).toHaveAttribute("tabindex", "0");
+    });
+
     it("recognises the features it is given and no others", async () => {
         const { container } = renderRichText({
             value: "# Heading with **bold**",

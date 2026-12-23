@@ -43,6 +43,7 @@ import {
 } from "@gooddata/sdk-ui-kit";
 import { _compact, _uniqBy } from "@gooddata/util";
 
+import { getAllowedDrillUrlSchemes } from "../../../../model/commandHandlers/drill/assertSafeDrillUrl.js";
 import { useDashboardSelector } from "../../../../model/react/DashboardStoreProvider.js";
 import {
     selectAllCatalogDisplayFormsMap,
@@ -51,6 +52,7 @@ import {
 import {
     selectEnableMeasureValueFilterKD,
     selectIsWhiteLabeled,
+    selectSettings,
 } from "../../../../model/store/config/configSelectors.js";
 import { selectInsightByWidgetRef } from "../../../../model/store/insights/insightsSelectors.js";
 import { selectAttributeFilterConfigsOverrides } from "../../../../model/store/tabs/attributeFilterConfigs/attributeFilterConfigsSelectors.js";
@@ -437,8 +439,9 @@ const initialCursorPosition: ICursorPosition = {
 const insertPlaceholderAtCursor = (text: string, placeholder: string, cursor: ICursorPosition): string =>
     `${text.substring(0, cursor.from)}${placeholder}${text.substring(cursor.to)}`;
 
+const URL_SCHEME_RULE = /^([A-Z0-9.\-+]+):/i;
 const URL_START_RULES = [
-    /^[A-Z0-9.\-+]+:/i,
+    URL_SCHEME_RULE,
     /^\{attribute_title\(/,
     /^\{attribute_filter_selection\(/,
     /^\{dash_attribute_filter_selection\(/,
@@ -453,6 +456,16 @@ const assertValidUrl = (url: string, enableInsightMeasureValueFilters: boolean) 
         : URL_START_RULES;
 
     return rules.some((rule) => rule.test(url)) ? url : `https://${url}`;
+};
+
+/**
+ * Gives the scheme that the URL starts with when a drill cannot open it. The drill does the full
+ * check when it resolves the URL (assertSafeDrillUrl); this check shows the problem to the author.
+ * A URL that starts with a placeholder has no scheme to check here.
+ */
+const getNotAllowedUrlScheme = (url: string, allowedSchemes: string[]): string | undefined => {
+    const scheme = URL_SCHEME_RULE.exec(url)?.[1];
+    return scheme && !allowedSchemes.includes(scheme.toLowerCase()) ? scheme : undefined;
 };
 
 const getWarningTextForInvalidParameters = (parameters: string[]): ReactElement => {
@@ -531,7 +544,12 @@ function CustomUrlEditorDialog({
     const apply = () => onSelect(assertValidUrl(currentValue, enableInsightMeasureValueFilters));
     const handleOnChange = (value: string) => setCurrentValue(value);
 
-    const isApplyEnabled = currentValue && currentValue.localeCompare(previousValue) !== 0;
+    const settings = useDashboardSelector(selectSettings);
+    const allowedSchemes = getAllowedDrillUrlSchemes(settings);
+    const notAllowedScheme = getNotAllowedUrlScheme(currentValue, allowedSchemes);
+
+    const isApplyEnabled =
+        currentValue && currentValue.localeCompare(previousValue) !== 0 && !notAllowedScheme;
 
     const [cursorPosition, setCursorPosition] = useState<ICursorPosition>(initialCursorPosition);
     const handleCursorPosition = (from: number, to: number) => setCursorPosition({ from, to });
@@ -539,8 +557,21 @@ function CustomUrlEditorDialog({
     const handleOnAdd = (parameterPlaceholder: string) =>
         setCurrentValue(insertPlaceholderAtCursor(currentValue, parameterPlaceholder, cursorPosition));
 
-    const editorWarningText =
+    const invalidParametersWarning =
         invalidParameters.length > 0 ? getWarningTextForInvalidParameters(invalidParameters) : undefined;
+    const editorWarningText = notAllowedScheme ? (
+        <>
+            <div>
+                <FormattedMessage
+                    id="configurationPanel.drillIntoUrl.editor.schemeNotAllowed"
+                    values={{ scheme: notAllowedScheme, allowedSchemes: allowedSchemes.join(", ") }}
+                />
+            </div>
+            {invalidParametersWarning ? <div>{invalidParametersWarning}</div> : null}
+        </>
+    ) : (
+        invalidParametersWarning
+    );
 
     return (
         <ConfirmDialogBase

@@ -69,4 +69,16 @@ describe("UiActionRow", () => {
 
         expect(screen.getByRole("button", { name: "Custom" })).toBeInTheDocument();
     });
+
+    it.each([
+        ["button", { onClick: vi.fn() }],
+        ["link", { href: "/docs" }],
+    ] as const)(
+        "gives the %s an explicit tabindex, which WebKit needs for Tab to reach it",
+        (role, props) => {
+            render(<UiActionRow title="Docs" {...props} />);
+
+            expect(screen.getByRole(role)).toHaveAttribute("tabindex", "0");
+        },
+    );
 });

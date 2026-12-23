@@ -44,6 +44,22 @@ describe("ConfirmDialogBase", () => {
     });
 });
 
+describe("ConfirmDialogBase headline", () => {
+    it("renders the headline as an h3 by default", () => {
+        render(<ConfirmDialogBase headline="Delete page" />);
+        const headline = screen.getByRole("heading", { name: "Delete page" });
+        expect(headline.tagName).toBe("H3");
+        expect(headline).toHaveClass("gd-typography--h3");
+    });
+
+    it("renders the headline at the given level with the h3 look", () => {
+        render(<ConfirmDialogBase headline="Delete page" headlineLevel="h2" />);
+        const headline = screen.getByRole("heading", { name: "Delete page", level: 2 });
+        expect(headline).toHaveClass("gd-typography--h3");
+        expect(headline).not.toHaveClass("gd-typography--h2");
+    });
+});
+
 describe("ConfirmDialogBase footerRenderer", () => {
     it("renders the default footer when footerRenderer is not passed", () => {
         render(

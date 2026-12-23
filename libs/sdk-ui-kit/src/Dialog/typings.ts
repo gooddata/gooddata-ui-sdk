@@ -143,6 +143,10 @@ export interface IConfirmDialogBaseProps extends Omit<IDialogBaseProps, "accessi
     dialogHeaderClassName?: string;
     titleRightIconRenderer?: () => ReactElement;
     headline?: string;
+    /**
+     * Heading element of the headline. Defaults to `"h3"`; the headline looks the same either way.
+     */
+    headlineLevel?: "h2" | "h3";
     initialFocus?: RefObject<HTMLElement | null> | string;
     returnFocusTo?: RefObject<HTMLElement | null> | string;
     returnFocusAfterClose?: boolean;

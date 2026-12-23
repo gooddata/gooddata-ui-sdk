@@ -25,6 +25,7 @@ import {
     type IUiAsyncTableBulkAction,
     type IUiAsyncTableColumn,
     type IUiAsyncTableFilter,
+    type IUiIconProps,
     type IconType,
     type TooltipArrowPlacement,
     type UiAsyncTableVariant,
@@ -402,6 +403,10 @@ export type ITooltipSection = {
 
 export interface IAutomationIconTooltipProps {
     header: string;
+    /**
+     * Decorative icon rendered before the header. Opt-in, so that only the failure tooltip shows it.
+     */
+    headerIcon?: IUiIconProps;
     content?: ReactNode;
     sections: ITooltipSection[];
     children: ReactNode;

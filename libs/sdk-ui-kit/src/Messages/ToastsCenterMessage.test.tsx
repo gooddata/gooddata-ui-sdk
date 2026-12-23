@@ -45,6 +45,27 @@ describe("ToastsCenterMessage", () => {
         expect(contentAfter.className).toMatch(/on/);
     });
 
+    it("gives the show more toggle an explicit tabindex, which WebKit needs for Tab to reach it", () => {
+        const msg = {
+            id: "id-1",
+            createdAt: 1,
+            type: "error" as const,
+            text: "Header text",
+            duration: 0,
+            showMore: "Show details",
+            showLess: "Hide details",
+            errorDetail: "Detail content",
+        };
+
+        render(
+            <IntlProvider locale="en-US" messages={intlMessages}>
+                <ToastsCenterMessage message={msg} onRemove={vi.fn()} />
+            </IntlProvider>,
+        );
+
+        expect(screen.getByRole("button", { name: "Show details" })).toHaveAttribute("tabindex", "0");
+    });
+
     it("renders custom component when provided and close triggers onRemove", async () => {
         const onRemove = vi.fn();
         function Custom() {

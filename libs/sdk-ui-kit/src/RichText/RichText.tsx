@@ -291,7 +291,7 @@ function ImageComponent({ alt = "", ...props }: ImgHTMLAttributes<HTMLImageEleme
 
 function AnchorComponent({ children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
     return (
-        <a target="_blank" rel="noopener noreferrer" {...props}>
+        <a target="_blank" rel="noopener noreferrer" tabIndex={0} {...props}>
             {children}
         </a>
     );
