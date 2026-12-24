@@ -77,6 +77,9 @@ export class NotificationChannelsQuery implements INotificationChannelsQuery {
                     this.totalCount === undefined ? { metaInclude: ["page" as const] } : {};
 
                 const filterObj = this.constructFilter();
+                if (!filterObj) {
+                    return { items: [], totalCount: 0 };
+                }
 
                 const items = await this.authCall((client) =>
                     EntitiesApi_GetAllEntitiesNotificationChannels(client.axios, client.basePath, {
@@ -124,6 +127,9 @@ export class NotificationChannelsQuery implements INotificationChannelsQuery {
                     this.totalCount === undefined ? { metaInclude: ["page" as const] } : {};
 
                 const filterObj = this.constructFilter();
+                if (!filterObj) {
+                    return { items: [], totalCount: 0 };
+                }
 
                 const items = await this.authCall((client) =>
                     EntitiesApi_GetAllEntitiesNotificationChannelIdentifiers(client.axios, client.basePath, {
@@ -158,7 +164,12 @@ export class NotificationChannelsQuery implements INotificationChannelsQuery {
         return firstQuery.all();
     }
 
-    private constructFilter = () => {
+    /**
+     * The query parameters for the requested types, or undefined when no requested type reaches the
+     * backend. Asking for such a type must not send a request without a type filter, because the
+     * backend would answer with every type instead of none.
+     */
+    private constructFilter = (): { filter: string } | undefined => {
         const andFilters: string[] = [];
         const orFilters: string[] = [];
 
@@ -172,12 +183,13 @@ export class NotificationChannelsQuery implements INotificationChannelsQuery {
             orFilters.push(`destinationType==${type}`);
         });
 
-        const allFilters = [...andFilters, ...orFilters];
-        const allFiltersString = andFilters.length > 0 ? `(${andFilters.join(" and ")})` : "";
-        const orFiltersString = orFilters.length > 0 ? `(${orFilters.join(" or ")})` : "";
+        if (orFilters.length === 0) {
+            return undefined;
+        }
 
-        return allFilters.length > 0
-            ? { filter: [allFiltersString, orFiltersString].filter(Boolean).join(";") }
-            : {};
+        const allFiltersString = andFilters.length > 0 ? `(${andFilters.join(" and ")})` : "";
+        const orFiltersString = `(${orFilters.join(" or ")})`;
+
+        return { filter: [allFiltersString, orFiltersString].filter(Boolean).join(";") };
     };
 }

@@ -2,8 +2,8 @@
 
 import { type ReactNode, type RefObject, useRef, useState } from "react";
 
-import { screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { blurOnRemoval } from "../../../test/blurOnRemoval.test.utils.js";
 import { render } from "../../../test/render.js";
@@ -252,6 +252,55 @@ describe("UiDropdown keyboard and focus", () => {
 
             expect(screen.getByRole("button", { name: "Next in bar" })).toHaveFocus();
         });
+    });
+});
+
+describe("UiDropdown listbox opening frame by frame", () => {
+    const nextFrame = () => act(() => vi.advanceTimersToNextFrame());
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    function openWithEnter() {
+        render(<FruitDropdown />);
+        const trigger = screen.getByRole("combobox", { name: "Fruit" });
+        act(() => trigger.focus());
+        fireEvent.keyDown(trigger, { code: "Enter" });
+        return trigger;
+    }
+
+    it("focuses the list a frame after it opens and sets its active option a frame later", () => {
+        const trigger = openWithEnter();
+        const listbox = screen.getByRole("listbox", { name: "Fruits" });
+        expect(trigger).toHaveFocus();
+        expect(listbox).not.toHaveAttribute("aria-activedescendant");
+
+        nextFrame();
+        expect(listbox).toHaveFocus();
+        expect(listbox).not.toHaveAttribute("aria-activedescendant");
+
+        nextFrame();
+        expect(listbox).toHaveAttribute(
+            "aria-activedescendant",
+            screen.getByRole("option", { name: "Apple" }).id,
+        );
+    });
+
+    it("focuses nothing and leaves no frame behind when it closes in the frame it opened", () => {
+        const trigger = openWithEnter();
+
+        fireEvent.keyDown(trigger, { code: "Enter" });
+        nextFrame();
+        nextFrame();
+
+        expect(screen.queryByRole("listbox")).toBeNull();
+        expect(trigger).toHaveFocus();
+        expect(vi.getTimerCount()).toBe(0);
     });
 });
 

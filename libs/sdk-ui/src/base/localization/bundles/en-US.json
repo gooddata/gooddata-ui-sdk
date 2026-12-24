@@ -5061,6 +5061,10 @@
         "text": "Cancel",
         "crowdinContext": "Label for the 'Cancel' button in the filter dropdown"
     },
+    "table.filter.resetAriaLabel": {
+        "text": "Reset {label} filter",
+        "crowdinContext": "Accessible name of the small x button on a filter chip that sets the filter back to all values. {label} is the filter name, for example Created by."
+    },
     "table.filter.error.tooLarge": {
         "text": "<strong>Error:</strong> Selection across filters too large — deselect some values and try again.",
         "crowdinContext": "Error message shown when the selection across filters is too large"

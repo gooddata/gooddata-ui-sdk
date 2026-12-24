@@ -117,6 +117,8 @@ export {
     type ISftpAuth,
     type ISftpDestinationConfiguration,
     type ISftpHostKey,
+    type ISftpNotificationChannelMetadataObject,
+    type ISftpNotificationChannelMetadataObjectDefinition,
     type ISftpPasswordAuth,
     type IWebhookDestinationConfiguration,
     type IWebhookNotificationChannelMetadataObject,

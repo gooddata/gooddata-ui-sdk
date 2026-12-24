@@ -11,12 +11,14 @@ import {
     type AccessGranularPermission,
     type IInsight,
     type ISemanticSearchResultItem,
+    type ObjRef,
+    idRef,
     uriRef,
 } from "@gooddata/sdk-model";
 import { BackendProvider, WorkspaceProvider } from "@gooddata/sdk-ui";
 
 import { InsightPicker } from "./InsightPicker.js";
-import { type IInsightPickerMenuAction } from "./types.js";
+import { type IInsightPickerItem, type IInsightPickerMenuAction } from "./types.js";
 import { useInsightPickerState } from "./useInsightPickerState.js";
 
 const AUTHOR = "author-login";
@@ -185,11 +187,15 @@ function TestPicker({
     enableSemanticSearch = false,
     includePermissions,
     menuActions,
+    selectedInsightId,
+    onSelect = () => {},
 }: {
     backend: IAnalyticalBackend;
     enableSemanticSearch?: boolean;
     includePermissions?: boolean;
     menuActions?: IInsightPickerMenuAction[];
+    selectedInsightId?: string;
+    onSelect?: (insightRef: ObjRef, item: IInsightPickerItem) => void;
 }) {
     const pickerState = useInsightPickerState(AUTHOR);
     const [isOpen, setIsOpen] = useState(true);
@@ -209,7 +215,8 @@ function TestPicker({
                         enableSemanticSearch={enableSemanticSearch}
                         includePermissions={includePermissions}
                         menuActions={menuActions}
-                        onSelect={() => {}}
+                        selectedInsightId={selectedInsightId}
+                        onSelect={onSelect}
                     />
                 ) : null}
             </WorkspaceProvider>
@@ -336,6 +343,74 @@ describe("InsightPicker", () => {
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it("offers the visualizations as a named listbox that marks the selected one", async () => {
+        const { backend } = createBackend({ insightsAuthor: AUTHOR });
+
+        render(<TestPicker backend={backend} selectedInsightId="insight-1" />);
+        expect(await screen.findByText("Insight 0")).toBeTruthy();
+
+        const listbox = screen.getByRole("listbox", { name: "Visualizations" });
+        expect(within(listbox).getByRole("option", { name: /^Insight 0\b/ })).toHaveAttribute(
+            "aria-selected",
+            "false",
+        );
+        expect(within(listbox).getByRole("option", { name: /^Insight 1\b/ })).toHaveAttribute(
+            "aria-selected",
+            "true",
+        );
+    });
+
+    it("numbers each visualization by its place in the list, with an unknown total while more can load", async () => {
+        const { backend } = createBackend({ insightsAuthor: AUTHOR });
+
+        render(<TestPicker backend={backend} />);
+        expect(await screen.findByText("Insight 0")).toBeTruthy();
+
+        const options = within(screen.getByRole("listbox", { name: "Visualizations" })).getAllByRole(
+            "option",
+        );
+        expect(options.length).toBeGreaterThan(0);
+        options.forEach((option) => {
+            const index = Number(/^Insight (\d+)\b/.exec(option.textContent ?? "")?.[1]);
+            expect(option).toHaveAttribute("aria-posinset", String(index + 1));
+            expect(option).toHaveAttribute("aria-setsize", "-1");
+        });
+    });
+
+    it("points the listbox at the option the arrow keys reach and picks it on Enter", async () => {
+        const { backend } = createBackend({ insightsAuthor: AUTHOR });
+        const onSelect = vi.fn();
+
+        render(<TestPicker backend={backend} onSelect={onSelect} />);
+        expect(await screen.findByText("Insight 0")).toBeTruthy();
+        const listbox = screen.getByRole("listbox", { name: "Visualizations" });
+        listbox.focus();
+        await userEvent.keyboard("{ArrowDown}");
+
+        const second = within(listbox).getByRole("option", { name: /^Insight 1\b/ });
+        expect(listbox).toHaveAttribute("aria-activedescendant", second.id);
+
+        await userEvent.keyboard("{Enter}");
+        expect(onSelect).toHaveBeenCalledWith(
+            idRef("insight-1", "insight"),
+            expect.objectContaining({ identifier: "insight-1" }),
+        );
+    });
+
+    it("keeps rows with a menu a plain list", async () => {
+        const { backend } = createBackend({ insightsAuthor: AUTHOR });
+        const menuAction: IInsightPickerMenuAction = { id: "delete", title: "Delete", onClick: () => {} };
+
+        render(<TestPicker backend={backend} menuActions={[menuAction]} />);
+        expect(await screen.findByText("Insight 0")).toBeTruthy();
+
+        expect(screen.queryByRole("listbox")).toBeNull();
+        expect(screen.queryAllByRole("option")).toEqual([]);
+        expect(
+            within(screen.getByRole("list")).getAllByRole("button", { name: "Actions" }).length,
+        ).toBeGreaterThan(0);
+    });
+
     it("heads the AI suggestions with their own group label", async () => {
         const { backend } = createBackend({ insightsAuthor: AUTHOR, semanticResults: [suggestion] });
 
@@ -352,6 +427,26 @@ describe("InsightPicker", () => {
         expect(screen.getByText("Similar").closest(LIST_ITEM_SELECTOR)).toBe(
             suggested.closest(LIST_ITEM_SELECTOR),
         );
+    });
+
+    it("marks each AI suggestion after its title, and no search match", async () => {
+        const second = { ...suggestion, id: "regional-revenue", title: "Regional revenue" };
+        const { backend } = createBackend({ insightsAuthor: AUTHOR, semanticResults: [suggestion, second] });
+
+        render(<TestPicker backend={backend} enableSemanticSearch />);
+        expect(await screen.findByText("Insight 0")).toBeTruthy();
+
+        await userEvent.type(searchInput(), "eventing");
+        await screen.findByText("Regional revenue");
+
+        expect(screen.getAllByRole("option")).toHaveLength(3);
+        expect(
+            screen.getByRole("option", { name: new RegExp(`^${SUGGESTION_TITLE} .*Suggestion$`) }),
+        ).toBeTruthy();
+        expect(screen.getByRole("option", { name: /^Regional revenue .*Suggestion$/ })).toBeTruthy();
+        const match = screen.getByRole("option", { name: new RegExp(`^${LATE_INSIGHT_TITLE}\\b`) });
+        expect(screen.getAllByRole("option", { name: /Suggestion$/ })).not.toContain(match);
+        expect(screen.queryAllByRole("option", { name: /Similar/ })).toEqual([]);
     });
 
     it("matches a visualization the title does not, so a description or id still finds it", async () => {

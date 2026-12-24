@@ -38,6 +38,14 @@ export const S3_CHANNEL: INotificationChannelMetadataObject = {
     sendInPlatformNotifications: false,
 };
 
+export const SFTP_CHANNEL: INotificationChannelMetadataObject = {
+    type: "notificationChannel",
+    id: "sftp-channel",
+    title: "Finance exports",
+    destinationType: "sftp",
+    sendInPlatformNotifications: false,
+};
+
 /**
  * A backend whose organization holds the given notification channels. Each query answers with the
  * channels of the requested types and records those types in `requestedTypes`, one entry per query.

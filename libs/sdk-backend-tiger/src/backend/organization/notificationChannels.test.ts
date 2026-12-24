@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
     type IS3DestinationConfiguration,
     type IS3NotificationChannelMetadataObject,
+    type ISftpNotificationChannelMetadataObject,
     type IWebhookDestinationConfiguration,
     type IWebhookNotificationChannelMetadataObject,
 } from "@gooddata/sdk-model";
@@ -434,5 +435,41 @@ describe("OrganizationNotificationChannelService S3 channels", () => {
                 auth: { type: "ACCESS_KEY", accessKeyId: "AKIAIOSFODNN7EXAMPLE" },
             },
         });
+    });
+});
+
+describe("OrganizationNotificationChannelService SFTP channels", () => {
+    const sftp: ISftpNotificationChannelMetadataObject = {
+        type: "notificationChannel",
+        destinationType: "sftp",
+        id: "sftp-id",
+        title: "Exports",
+        sendInPlatformNotifications: false,
+        allowedRecipients: "creator",
+        destinationConfig: {
+            host: "files.example.com",
+            port: 22,
+            username: "report_writer",
+            hostKey: { type: "ssh-ed25519", fingerprint: "SHA256:7GvEm" },
+            auth: { type: "password", password: "secret" },
+        },
+    };
+
+    it("says that updating an SFTP channel is not supported and sends nothing", async () => {
+        const { service, requests } = createService(response);
+
+        await expect(service.updateNotificationChannel(sftp)).rejects.toThrow(
+            "Updating an SFTP notification channel is not supported yet.",
+        );
+        expect(requests).toEqual([]);
+    });
+
+    it("says that testing an SFTP channel is not supported and sends nothing", async () => {
+        const { service, requests } = createService(response);
+
+        await expect(service.testNotificationChannel(sftp)).rejects.toThrow(
+            "Writing an SFTP notification channel is not supported yet.",
+        );
+        expect(requests).toEqual([]);
     });
 });

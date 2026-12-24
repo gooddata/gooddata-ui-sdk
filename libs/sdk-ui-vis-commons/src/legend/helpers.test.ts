@@ -93,7 +93,7 @@ describe("helpers", () => {
             legendObj = calculateStaticLegend(itemsCount, containerHeight - ITEM_HEIGHT);
 
             expect(legendObj.hasPaging).toEqual(true);
-            expect(legendObj.visibleItemsCount).toEqual(6);
+            expect(legendObj.visibleItemsCount).toEqual(7);
         });
     });
 

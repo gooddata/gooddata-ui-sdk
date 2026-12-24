@@ -11,7 +11,7 @@ import {
     type Smtp,
     type Webhook,
 } from "@gooddata/api-client-tiger";
-import { UnexpectedError } from "@gooddata/sdk-backend-spi";
+import { NotSupported, UnexpectedError } from "@gooddata/sdk-backend-spi";
 import {
     type ICustomSmtpDestinationConfiguration,
     type IDefaultSmtpDestinationConfiguration,
@@ -61,6 +61,10 @@ export function convertNotificationChannelToBackend<
             return convertInPlatformNotificationChannelToBackend(channel) as BackendReturnType<T>;
         case "s3":
             return convertS3NotificationChannelToBackend(channel, mode) as BackendReturnType<T>;
+        case "sftp":
+            // The generated client has no SFTP destination yet, so there is nothing to convert to.
+            // Reading an SFTP channel back is covered by the same gap: the backend cannot store one.
+            throw new NotSupported("Writing an SFTP notification channel is not supported yet.");
         default:
             assertNever(channel);
             throw new UnexpectedError(
@@ -263,6 +267,10 @@ function convertNotificationChannelTypeToBackend(
             return ["IN_PLATFORM"];
         case "s3":
             return ["S3"];
+        case "sftp":
+            // No SFTP member in the generated enum yet. The caller drops a query that asks only for
+            // types this returns nothing for, so it never sends an unfiltered request.
+            return [];
         default:
             assertNever(type);
             return ["WEBHOOK"];

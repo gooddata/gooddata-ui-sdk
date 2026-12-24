@@ -1,0 +1,25 @@
+{
+    "changes": [
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-model: Notification channels can now have the destination type \"sftp\", described by the new beta types ISftpNotificationChannelMetadataObject and ISftpNotificationChannelMetadataObjectDefinition.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-backend-tiger: SFTP notification channels cannot be created, updated or tested yet, and a query for them returns none. SFTP stays behind enableSftpNotificationChannel.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-ext: A scheduled export to an SFTP destination offers no Unsubscribe, the same as one to Amazon S3.",
+            "type": "none"
+        },
+        {
+            "packageName": "@gooddata/sdk-ui-all",
+            "comment": "sdk-ui-dashboard: With enableSftpNotificationChannel on, scheduled exports can use SFTP destinations. Alerts do not offer them.",
+            "type": "none"
+        }
+    ],
+    "packageName": "@gooddata/sdk-ui-all"
+}

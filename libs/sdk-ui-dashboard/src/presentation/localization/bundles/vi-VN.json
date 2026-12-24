@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Hủy",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Nhập URL và thêm các phần giữ chỗ từ bảng bên phải.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Cách tạo URL tùy chỉnh?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Giao thức URL \"{scheme}\" không được phép. Các giao thức được phép: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Phần giữ chỗ không hợp lệ: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Thêm URL tùy chỉnh",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Chỉnh sửa URL tùy chỉnh",

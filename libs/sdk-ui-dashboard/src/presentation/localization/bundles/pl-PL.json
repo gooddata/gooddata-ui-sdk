@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Anuluj",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Wprowadź URL i dodaj symbole zastępcze z prawego panelu.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Jak utworzyć niestandardowe adresy URL?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Schemat adresu URL „{scheme}” jest niedozwolony. Dozwolone schematy: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Nieprawidłowe symbole zastępcze: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Dodaj niestandardowy URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Edytuj niestandardowy URL",

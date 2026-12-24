@@ -280,12 +280,12 @@
         "crowdinContext": "Label shown on the AI chatbot agent selector while the available agents are loading"
     },
     "gd.gen-ai.agent.trigger.ariaLabel": {
-        "text": "Agent: {agent}.",
-        "crowdinContext": "Accessibility label for the AI chatbot agent selector trigger in the chat input"
+        "text": "{agent}, choose agent",
+        "crowdinContext": "Accessibility label for the AI chatbot agent selector trigger in the chat input. {agent} is the text the button shows (the agent's name). Keep {agent} first: voice control users activate the button by saying its visible text."
     },
     "gd.gen-ai.agent.trigger.withReasoning.ariaLabel": {
-        "text": "Agent: {agent}. Reasoning effort: {effort}.",
-        "crowdinContext": "Accessibility label for the AI chatbot agent selector trigger when the current reasoning effort is shown next to the agent name"
+        "text": "{agent} {effort}, choose agent and reasoning effort",
+        "crowdinContext": "Accessibility label for the AI chatbot agent selector trigger when the current reasoning effort is shown next to the agent name. {agent} {effort} is the text the button shows: the agent's name and the effort badge (e.g. Quick). Keep them first and in this order: voice control users activate the button by saying its visible text."
     },
     "gd.gen-ai.agent.unavailable": {
         "text": "No agent available",
@@ -308,8 +308,8 @@
         "crowdinContext": "Accessibility label for the button that closes the AI chatbot reasoning-effort dialog"
     },
     "gd.gen-ai.effort.trigger.ariaLabel": {
-        "text": "Reasoning effort: {effort}.",
-        "crowdinContext": "Accessibility label for the standalone reasoning-effort selector trigger in the chat input"
+        "text": "{effort}, choose reasoning effort",
+        "crowdinContext": "Accessibility label for the standalone reasoning-effort selector trigger in the chat input. {effort} is the text the button shows (the selected effort). Keep {effort} first: voice control users activate the button by saying its visible text."
     },
     "gd.gen-ai.reasoning": {
         "text": "Reasoning effort",
@@ -654,6 +654,18 @@
     "gd.gen-ai.readOnly.openUnsupported": {
         "text": "Opening isn't supported in the conversation explorer.",
         "crowdinContext": "Tooltip on the disabled Open button of a dashboard or document card when an organization admin reads a user's AI conversation in the conversation explorer in AI Hub."
+    },
+    "gd.gen-ai.publisherDocument.open.ariaLabel": {
+        "text": "Open draft: {title}",
+        "crowdinContext": "Accessibility label for the Open button on the document card in the chat. {title} is the document's title shown on the card. Keep the word for Open first: voice control users activate the button by saying its visible text."
+    },
+    "gd.gen-ai.publisherDocument.ready": {
+        "text": "Draft ready: {title}",
+        "crowdinContext": "Screen reader announcement when the assistant finishes a document draft in the chat. {title} is the document's title."
+    },
+    "gd.gen-ai.publisherDocument.ready.untitled": {
+        "text": "Draft ready",
+        "crowdinContext": "Screen reader announcement when the assistant finishes a document draft in the chat and the document has no title."
     },
     "gd.gen-ai.publisherDocument.unavailable": {
         "text": "The document is unavailable.",

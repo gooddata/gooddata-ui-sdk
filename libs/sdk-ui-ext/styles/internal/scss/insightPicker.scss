@@ -83,7 +83,7 @@
     flex-direction: column;
     height: 100%;
 
-    > :last-child {
+    > :not(.gd-ui-ext-insight-picker-suggestions-header, .sr-only) {
         flex: 1 1 auto;
         min-height: 0;
         height: auto;

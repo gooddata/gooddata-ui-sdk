@@ -46,4 +46,37 @@ describe("NotificationChannelsQuery", () => {
 
         expect(requestedFilter()).toBe("(destinationType==S3)");
     });
+
+    describe("SFTP, which the backend does not know yet", () => {
+        it("should answer with no channels when only SFTP is asked for", async () => {
+            const result = await new NotificationChannelsQuery(authCall)
+                .withTypes(["sftp"])
+                .queryIdentifiers();
+
+            expect(result.items).toEqual([]);
+            expect(result.totalCount).toBe(0);
+            // A request without a type filter would answer with every type instead of none.
+            expect(api.EntitiesApi_GetAllEntitiesNotificationChannelIdentifiers).not.toHaveBeenCalled();
+        });
+
+        it("should leave SFTP out of a filter that asks for other types too", async () => {
+            await new NotificationChannelsQuery(authCall)
+                .withTypes(["smtp", "s3", "sftp"])
+                .queryIdentifiers();
+
+            expect(requestedFilter()).toBe(
+                "(destinationType==SMTP or destinationType==DEFAULT_SMTP or destinationType==S3)",
+            );
+        });
+
+        it("should keep a title filter out of a request it does not send", async () => {
+            const result = await new NotificationChannelsQuery(authCall)
+                .withFilter({ title: "Finance" })
+                .withTypes(["sftp"])
+                .queryIdentifiers();
+
+            expect(result.items).toEqual([]);
+            expect(api.EntitiesApi_GetAllEntitiesNotificationChannelIdentifiers).not.toHaveBeenCalled();
+        });
+    });
 });

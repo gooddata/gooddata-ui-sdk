@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Abbrechen",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "URL eingeben und Platzhalter aus dem rechten Bereich einfügen.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Wie erstelle ich eigene URL?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Das URL-Schema „{scheme}“ ist nicht zulässig. Zulässige Schemata: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Ungültige Platzhalter: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Eigene URL hinzufügen",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Eigene URL bearbeiten",

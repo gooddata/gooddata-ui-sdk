@@ -14,7 +14,13 @@ import {
     automation as scheduleOf,
     widgetExport,
 } from "./attachments/attachments.test.helpers.js";
-import { getRecipientName, getWidgetId, getWidgetName, isAutomationRestricted } from "./utils.js";
+import {
+    deliversToRecipients,
+    getRecipientName,
+    getWidgetId,
+    getWidgetName,
+    isAutomationRestricted,
+} from "./utils.js";
 
 describe("automations utils", () => {
     describe("getRecipientName", () => {
@@ -128,6 +134,27 @@ describe("automations utils", () => {
 
             expect(getWidgetId(schedule, "schedule")).toBe("");
             expect(getWidgetName(schedule, "schedule")).toBe("");
+        });
+    });
+
+    describe("deliversToRecipients", () => {
+        const automationTo = (
+            notificationChannelDestinationType: IAutomationMetadataObject["notificationChannelDestinationType"],
+        ): IAutomationMetadataObject => scheduleOf([], { notificationChannelDestinationType });
+
+        it("says that an SFTP destination delivers nothing to the recipients", () => {
+            expect(deliversToRecipients(automationTo("sftp"))).toBe(false);
+        });
+
+        it.each([
+            ["a webhook", "webhook" as const],
+            ["a notification panel", "inPlatform" as const],
+        ])("says that %s destination delivers to the recipients", (_, destinationType) => {
+            expect(deliversToRecipients(automationTo(destinationType))).toBe(true);
+        });
+
+        it("says that a destination of an unknown type delivers to the recipients", () => {
+            expect(deliversToRecipients(automationTo(undefined))).toBe(true);
         });
     });
 });

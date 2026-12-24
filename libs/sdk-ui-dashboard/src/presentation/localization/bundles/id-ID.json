@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Batal",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Masukkan URL dan tambahkan placeholder dari panel kanan.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Bagaimana cara membuat URL kustom?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Skema URL \"{scheme}\" tidak diizinkan. Skema yang diizinkan: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Placeholder tidak valid: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Tambahkan URL kustom",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Edit URL kustom",

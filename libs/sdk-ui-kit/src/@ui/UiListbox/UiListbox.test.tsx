@@ -2,9 +2,11 @@
 
 import { type ReactNode } from "react";
 
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import cx from "classnames";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+
+import { IntlWrapper } from "@gooddata/sdk-ui";
 
 import { render } from "../../../test/render.js";
 import { MOBILE_VIEWPORT } from "../../../test/viewport.js";
@@ -22,6 +24,11 @@ const requiredProps = {
     items: [],
     ariaAttributes: { id: "listbox" },
 } satisfies IUiListboxProps<string>;
+
+async function focusAndWaitAFrame(listbox: HTMLElement) {
+    act(() => listbox.focus());
+    await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+}
 
 describe("UiListbox", () => {
     const mockItems: IUiListboxItem<string>[] = [
@@ -217,12 +224,12 @@ describe("UiListbox", () => {
         expect(screen.getByText("Apple").closest("div")).toHaveClass(e("item", { isFocused: true }));
     });
 
-    it("should update aria-activedescendant when navigating", () => {
+    it("should update aria-activedescendant when navigating", async () => {
         renderListbox();
 
         const listbox = screen.getByRole("listbox");
+        await focusAndWaitAFrame(listbox);
 
-        // Initial focus is on first item
         expect(listbox).toHaveAttribute("aria-activedescendant", expect.stringContaining(mockItems[0].id!));
 
         // Navigate down
@@ -784,5 +791,267 @@ describe("getNextFocusableItemId", () => {
         const actual = getNextFocusableItemId({ items, focusedItemId: null, direction: "down" });
 
         expect(actual).toEqual(expected);
+    });
+});
+
+describe("UiListbox active option on open", () => {
+    const items: IUiListboxItem<string>[] = [
+        { type: "interactive", id: "item-1", stringTitle: "Item #1", data: "data-1" },
+        { type: "interactive", id: "item-2", stringTitle: "Item #2", data: "data-2" },
+        { type: "interactive", id: "item-3", stringTitle: "Item #3", data: "data-3" },
+    ];
+    const nextFrame = () => act(() => vi.advanceTimersToNextFrame());
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("is visible at once and has no active option before it has focus", () => {
+        render(<UiListbox {...requiredProps} items={items} selectedItemId="item-2" />);
+        nextFrame();
+
+        const listbox = screen.getByRole("listbox");
+        expect(listbox).toBeVisible();
+        expect(listbox).not.toHaveAttribute("aria-activedescendant");
+    });
+
+    it("sets the selected option as active a frame after the first focus", () => {
+        render(<UiListbox {...requiredProps} items={items} selectedItemId="item-2" />);
+        const listbox = screen.getByRole("listbox");
+
+        act(() => listbox.focus());
+        expect(listbox).not.toHaveAttribute("aria-activedescendant");
+
+        nextFrame();
+        expect(listbox).toHaveAttribute(
+            "aria-activedescendant",
+            screen.getByRole("option", { name: "Item #2" }).id,
+        );
+    });
+
+    it("moves the active option at once after that", () => {
+        render(<UiListbox {...requiredProps} items={items} selectedItemId="item-2" />);
+        const listbox = screen.getByRole("listbox");
+        act(() => listbox.focus());
+        nextFrame();
+
+        fireEvent.keyDown(listbox, { code: "ArrowDown" });
+
+        expect(listbox).toHaveAttribute(
+            "aria-activedescendant",
+            screen.getByRole("option", { name: "Item #3" }).id,
+        );
+    });
+
+    it("keeps the active option when the focus leaves and comes back", () => {
+        render(<UiListbox {...requiredProps} items={items} selectedItemId="item-2" />);
+        const listbox = screen.getByRole("listbox");
+        act(() => listbox.focus());
+        nextFrame();
+
+        act(() => listbox.blur());
+        act(() => listbox.focus());
+
+        expect(listbox).toHaveAttribute(
+            "aria-activedescendant",
+            screen.getByRole("option", { name: "Item #2" }).id,
+        );
+    });
+
+    it("leaves no frame behind when it unmounts before the frame", () => {
+        const { unmount } = render(<UiListbox {...requiredProps} items={items} selectedItemId="item-2" />);
+        act(() => screen.getByRole("listbox").focus());
+
+        unmount();
+
+        expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("never sets an active option with virtual focus", () => {
+        render(<UiListbox {...requiredProps} items={items} focusedItemId="item-2" />);
+        const listbox = screen.getByRole("listbox");
+
+        fireEvent.focusIn(listbox);
+        expect(vi.getTimerCount()).toBe(0);
+
+        nextFrame();
+        expect(listbox).not.toHaveAttribute("aria-activedescendant");
+    });
+});
+
+describe("UiListbox scrolling to the focused option", () => {
+    const OPTION_HEIGHT = 40;
+    const LIST_HEIGHT = 100;
+    const items: IUiListboxItem<string>[] = Array.from({ length: 10 }, (_, index) => ({
+        type: "interactive",
+        id: `item-${index}`,
+        stringTitle: `Item #${index}`,
+        data: `data-${index}`,
+    }));
+    const nextFrame = () => act(() => vi.advanceTimersToNextFrame());
+
+    // happy-dom has no layout: the list is LIST_HEIGHT tall, and each option is OPTION_HEIGHT tall,
+    // stacked in item order and moved up by the list's scrollTop
+    function stubListLayout() {
+        const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+            this: Element,
+        ) {
+            const list = document.querySelector<HTMLElement>("[data-testid='list']");
+            if (!list) {
+                return new DOMRect();
+            }
+            if (this === list) {
+                return DOMRect.fromRect({ x: 0, y: 0, width: 200, height: LIST_HEIGHT });
+            }
+            const index = Array.from(list.querySelectorAll("[role=option]")).indexOf(this);
+            if (index < 0) {
+                return new DOMRect();
+            }
+            const top = index * OPTION_HEIGHT - list.scrollTop;
+            return DOMRect.fromRect({ x: 0, y: top, width: 200, height: OPTION_HEIGHT });
+        });
+        onTestFinished(() => spy.mockRestore());
+    }
+
+    function spyOnNativeScroll() {
+        const spy = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+        onTestFinished(() => spy.mockRestore());
+        return spy;
+    }
+
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["requestAnimationFrame", "cancelAnimationFrame"] });
+        stubListLayout();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it("scrolls only the list to the selected option when it mounts", () => {
+        const nativeScroll = spyOnNativeScroll();
+
+        render(<UiListbox {...requiredProps} items={items} selectedItemId="item-9" dataTestId="list" />);
+
+        expect(screen.getByTestId("list").scrollTop).toBe(10 * OPTION_HEIGHT - LIST_HEIGHT);
+        expect(nativeScroll).not.toHaveBeenCalled();
+    });
+
+    it("scrolls only the list to the focused option when the options are replaced", () => {
+        const otherItems = items.map((item) => ({ ...item, id: `other-${item.id}` }));
+        const { rerender } = render(
+            <UiListbox {...requiredProps} items={items} selectedItemId="item-9" dataTestId="list" />,
+        );
+        const list = screen.getByTestId("list");
+        list.scrollTop = 0;
+        const nativeScroll = spyOnNativeScroll();
+
+        rerender(
+            <IntlWrapper>
+                <UiListbox {...requiredProps} items={otherItems} dataTestId="list" />
+            </IntlWrapper>,
+        );
+
+        expect(list.scrollTop).toBe(10 * OPTION_HEIGHT - LIST_HEIGHT);
+        expect(nativeScroll).not.toHaveBeenCalled();
+    });
+
+    it("keeps the list scrolled where it is when the same options come in a new array", () => {
+        const { rerender } = render(
+            <UiListbox {...requiredProps} items={items} selectedItemId="item-9" dataTestId="list" />,
+        );
+        const list = screen.getByTestId("list");
+        list.scrollTop = 0;
+        const nativeScroll = spyOnNativeScroll();
+
+        rerender(
+            <IntlWrapper>
+                <UiListbox {...requiredProps} items={[...items]} selectedItemId="item-9" dataTestId="list" />
+            </IntlWrapper>,
+        );
+
+        expect(list.scrollTop).toBe(0);
+        expect(nativeScroll).not.toHaveBeenCalled();
+    });
+
+    it("keeps the list scrolled where it is when an option is pressed", () => {
+        render(<UiListbox {...requiredProps} items={items} dataTestId="list" />);
+        const list = screen.getByTestId("list");
+        list.scrollTop = 200;
+        const nativeScroll = spyOnNativeScroll();
+        const option = screen.getByRole("option", { name: "Item #6" });
+
+        fireEvent.mouseDown(option);
+        act(() => screen.getByRole("listbox").focus());
+        nextFrame();
+        fireEvent.mouseUp(option);
+        fireEvent.click(option);
+
+        expect(list.scrollTop).toBe(200);
+        expect(nativeScroll).not.toHaveBeenCalled();
+    });
+
+    it("scrolls to the option the arrow keys move to", () => {
+        render(<UiListbox {...requiredProps} items={items} dataTestId="list" />);
+        const listbox = screen.getByRole("listbox");
+        act(() => listbox.focus());
+        nextFrame();
+        const nativeScroll = spyOnNativeScroll();
+
+        fireEvent.keyDown(listbox, { code: "ArrowDown" });
+
+        expect(nativeScroll).toHaveBeenCalledTimes(1);
+        expect(nativeScroll).toHaveBeenCalledWith({ block: "nearest" });
+        expect(nativeScroll.mock.contexts[0]).toBe(screen.getByRole("option", { name: "Item #1" }));
+    });
+
+    it("leaves the scroll to the outside highlight with virtual focus", () => {
+        render(
+            <UiListbox
+                {...requiredProps}
+                items={items}
+                selectedItemId="item-9"
+                focusedItemId="item-0"
+                dataTestId="list"
+            />,
+        );
+
+        expect(screen.getByTestId("list").scrollTop).toBe(0);
+    });
+
+    it("scrolls nowhere when the options shrink past the focused one", () => {
+        const { rerender } = render(
+            <UiListbox {...requiredProps} items={items} selectedItemId="item-9" dataTestId="list" />,
+        );
+        const list = screen.getByTestId("list");
+        list.scrollTop = 10;
+        const nativeScroll = spyOnNativeScroll();
+
+        rerender(
+            <IntlWrapper>
+                <UiListbox {...requiredProps} items={items.slice(0, 3)} dataTestId="list" />
+            </IntlWrapper>,
+        );
+
+        expect(list.scrollTop).toBe(10);
+        expect(nativeScroll).not.toHaveBeenCalled();
+    });
+
+    it("scrolls nowhere when no option can take focus", () => {
+        const disabledItems = items.slice(0, 3).map((item) => ({ ...item, isDisabled: true }));
+        const nativeScroll = spyOnNativeScroll();
+
+        render(<UiListbox {...requiredProps} items={disabledItems} dataTestId="list" />);
+        const listbox = screen.getByRole("listbox");
+        act(() => listbox.focus());
+        nextFrame();
+        fireEvent.keyDown(listbox, { code: "ArrowDown" });
+
+        expect(screen.getByTestId("list").scrollTop).toBe(0);
+        expect(nativeScroll).not.toHaveBeenCalled();
     });
 });

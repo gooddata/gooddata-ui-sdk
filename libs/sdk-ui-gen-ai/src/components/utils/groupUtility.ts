@@ -2,6 +2,8 @@
 
 import { type IChatConversationLocalItem } from "../../model.js";
 
+import { extractHeading } from "./markdownUtils.js";
+
 /**
  * @public
  */
@@ -24,6 +26,24 @@ export function getReasoningDurationMs(
     }
 
     return Math.abs(lastMessage.createdAt - previousLastMessage.createdAt);
+}
+
+export function isReasoningCompleted(group: IChatMessagesGroup): boolean {
+    return group.messages.every((message) => message.complete || message.cancelled);
+}
+
+export function getReasoningHeadings(group: IChatMessagesGroup, thinkingLabel: string): string[] {
+    const headings = [thinkingLabel];
+    group.messages.forEach((message) => {
+        if (message.content.type !== "reasoning") {
+            return;
+        }
+        const heading = message.content.summary ? extractHeading(message.content.summary) : undefined;
+        if (heading && headings[headings.length - 1] !== heading) {
+            headings.push(heading);
+        }
+    });
+    return headings;
 }
 
 export function groupMessages(messages: IChatConversationLocalItem[]): IChatMessagesGroup[] {

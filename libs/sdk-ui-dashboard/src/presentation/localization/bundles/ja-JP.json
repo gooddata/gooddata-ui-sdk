@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "キャンセル",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "URL を入力し、右側のパネルからプレースホルダーを追加してください。",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "カスタム URL の作成方法",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "URLスキーム「{scheme}」は許可されていません。許可されているスキーム: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "無効なプレースホルダー：{invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "カスタム URL を追加",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "カスタム URL を編集",

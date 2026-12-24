@@ -110,7 +110,7 @@ describe("ConversationMultipartContent", () => {
             },
         ]);
 
-        expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Open draft: Quarterly review" })).toBeTruthy();
     });
 
     it("says a document part that no longer resolves is unavailable", () => {

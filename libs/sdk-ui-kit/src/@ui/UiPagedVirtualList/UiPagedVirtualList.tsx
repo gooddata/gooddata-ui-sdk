@@ -341,40 +341,43 @@ function UiPagedVirtualListNotWrapped<T>(
                         };
 
                         const ariaSetSize = hasNextPage ? -1 : (items?.length ?? 0);
+                        // A listbox may own only named options, so a placeholder row stays out of the tree.
                         const itemProps =
-                            representAs === "listbox"
-                                ? {
-                                      role: "option",
-                                      "aria-selected":
-                                          getIsItemSelected && item ? getIsItemSelected(item) : undefined,
-                                      "aria-disabled":
-                                          getIsItemDisabled && item ? getIsItemDisabled(item) : undefined,
-                                      "aria-posinset": virtualRow.index + 1,
-                                      "aria-setsize": ariaSetSize,
-                                      tabIndex:
-                                          focusedItem === item && focusedAction === SELECT_ITEM_ACTION
-                                              ? 0
-                                              : -1,
-                                      id: item
-                                          ? makeId?.({
-                                                item,
-                                                specifier: SELECT_ITEM_ACTION,
-                                            })
-                                          : undefined,
-                                  }
-                                : representAs === "list" ||
-                                    (representAs === undefined &&
-                                        (!hasRolelessItems || (isSkeletonItem && !listboxProps?.["role"])))
+                            representAs === "listbox" && isSkeletonItem
+                                ? { "aria-hidden": true }
+                                : representAs === "listbox"
                                   ? {
-                                        role: "listitem",
-                                        ...(isSkeletonItem
-                                            ? {}
-                                            : {
-                                                  "aria-posinset": virtualRow.index + 1,
-                                                  "aria-setsize": ariaSetSize,
-                                              }),
+                                        role: "option",
+                                        "aria-selected":
+                                            getIsItemSelected && item ? getIsItemSelected(item) : undefined,
+                                        "aria-disabled":
+                                            getIsItemDisabled && item ? getIsItemDisabled(item) : undefined,
+                                        "aria-posinset": virtualRow.index + 1,
+                                        "aria-setsize": ariaSetSize,
+                                        tabIndex:
+                                            focusedItem === item && focusedAction === SELECT_ITEM_ACTION
+                                                ? 0
+                                                : -1,
+                                        id: item
+                                            ? makeId?.({
+                                                  item,
+                                                  specifier: SELECT_ITEM_ACTION,
+                                              })
+                                            : undefined,
                                     }
-                                  : {};
+                                  : representAs === "list" ||
+                                      (representAs === undefined &&
+                                          (!hasRolelessItems || (isSkeletonItem && !listboxProps?.["role"])))
+                                    ? {
+                                          role: "listitem",
+                                          ...(isSkeletonItem
+                                              ? {}
+                                              : {
+                                                    "aria-posinset": virtualRow.index + 1,
+                                                    "aria-setsize": ariaSetSize,
+                                                }),
+                                      }
+                                    : {};
 
                         return (
                             <ItemElement

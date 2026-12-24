@@ -15,6 +15,7 @@ import {
 import {
     type INotificationChannelsQuery,
     type IOrganizationNotificationChannelService,
+    NotSupported,
     UnexpectedError,
 } from "@gooddata/sdk-backend-spi";
 import {
@@ -62,6 +63,9 @@ export class OrganizationNotificationChannelService implements IOrganizationNoti
             throw new UnexpectedError("Cannot test notification channel with empty destination.");
         }
 
+        // The response leaves `cause` out: the client is generated from the automation staging API,
+        // whose test response carries no `errorDetails` yet. Regenerating the client once it does is
+        // what fills the cause in, so nothing is mapped here meanwhile.
         if ("id" in channel && channel.id) {
             return this.authCall(async (client: ITigerClientBase) => {
                 const result = await AutomationApi_TestExistingNotificationChannel(
@@ -161,6 +165,8 @@ export class OrganizationNotificationChannelService implements IOrganizationNoti
                     return this.updateWebhookNotificationChannel(notificationChannel) as unknown as T;
                 case "s3":
                     return this.updateS3NotificationChannel(notificationChannel) as unknown as T;
+                case "sftp":
+                    throw new NotSupported("Updating an SFTP notification channel is not supported yet.");
                 case "inPlatform": {
                     const channel = await EntitiesApi_UpdateEntityNotificationChannels(
                         client.axios,

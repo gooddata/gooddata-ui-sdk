@@ -12,7 +12,7 @@ import {
  *
  * @beta
  */
-export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3";
+export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3" | "sftp";
 
 /**
  * Visibility of the dashboard link in the email notification.
@@ -356,6 +356,34 @@ export interface IS3AccessKeyAuth {
 }
 
 /**
+ * Metadata object for SFTP notification channel.
+ *
+ * @beta
+ */
+export interface ISftpNotificationChannelMetadataObject
+    extends INotificationChannelMetadataObjectBase, IMdObject {
+    type: "notificationChannel";
+    destinationType: "sftp";
+
+    /**
+     * Send also in-platform notifications for this channel.
+     */
+    sendInPlatformNotifications: boolean;
+
+    /**
+     * Configuration of the server, where the exported files are to be written.
+     */
+    destinationConfig?: ISftpDestinationConfiguration;
+}
+
+/**
+ * Metadata object definition for SFTP notification channel.
+ * @beta
+ */
+export type ISftpNotificationChannelMetadataObjectDefinition =
+    ToMdObjectDefinition<ISftpNotificationChannelMetadataObject>;
+
+/**
  * Configuration of the server, where the exported files are to be written.
  *
  * @remarks
@@ -464,7 +492,8 @@ export type INotificationChannelMetadataObject =
     | IWebhookNotificationChannelMetadataObject
     | ISmtpNotificationChannelMetadataObject
     | IInPlatformNotificationChannelMetadataObject
-    | IS3NotificationChannelMetadataObject;
+    | IS3NotificationChannelMetadataObject
+    | ISftpNotificationChannelMetadataObject;
 
 /**
  * Type guard checking whether input is an instance of {@link INotificationChannelMetadataObject}.
@@ -482,7 +511,8 @@ export type INotificationChannelMetadataObjectDefinition =
     | IWebhookNotificationChannelMetadataObjectDefinition
     | ISmtpNotificationChannelMetadataObjectDefinition
     | IInPlatformNotificationChannelMetadataObjectDefinition
-    | IS3NotificationChannelMetadataObjectDefinition;
+    | IS3NotificationChannelMetadataObjectDefinition
+    | ISftpNotificationChannelMetadataObjectDefinition;
 
 /**
  * Type guard checking whether input is an instance of {@link INotificationChannelMetadataObjectDefinition}.
@@ -512,7 +542,9 @@ export type ToNotificationChannelMetadataObject<T extends INotificationChannelMe
             ? IInPlatformNotificationChannelMetadataObject
             : T extends IS3NotificationChannelMetadataObjectDefinition
               ? IS3NotificationChannelMetadataObject
-              : never;
+              : T extends ISftpNotificationChannelMetadataObjectDefinition
+                ? ISftpNotificationChannelMetadataObject
+                : never;
 
 /**
  * @beta

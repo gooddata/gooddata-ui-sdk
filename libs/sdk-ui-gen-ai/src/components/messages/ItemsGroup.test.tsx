@@ -201,7 +201,7 @@ describe("ItemsGroup", () => {
         expect(screen.getByText("Heading 2...")).toBeDefined();
     });
 
-    it("should drop the reasoning live region once the group completes", () => {
+    it("leaves announcing the reasoning steps to the conversation", () => {
         const group: IChatMessagesGroup = {
             type: "reasoning",
             messages: [
@@ -214,7 +214,6 @@ describe("ItemsGroup", () => {
                     replyTo: "1",
                     responseId: "1",
                     localId: "1",
-                    complete: true,
                 },
             ],
         };
@@ -225,7 +224,7 @@ describe("ItemsGroup", () => {
             </ItemsGroup>,
         );
 
-        expect(container.querySelector("[aria-live]")).toBeNull();
+        expect(container.querySelector("[aria-live='polite']")).toBeNull();
     });
 
     it("keeps displaying the formatted reasoning group duration including tool activity", () => {

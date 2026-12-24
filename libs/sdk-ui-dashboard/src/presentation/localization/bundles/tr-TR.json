@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "İptal",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "URL'yi girin ve sağ panelden yer tutucular ekleyin.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Özel URL'ler nasıl oluşturulur?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "\"{scheme}\" URL şemasına izin verilmiyor. İzin verilen şemalar: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Geçersiz yer tutucular: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Özel URL ekle",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Özel URL'yi düzenle",

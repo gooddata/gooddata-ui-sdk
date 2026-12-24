@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@gooddata/sdk-ui-all",
+      "comment": "sdk-ui-gen-ai, sdk-ui-ext, sdk-ui-kit, sdk-ui: name the chat pickers and draft button, announce finished drafts, and make the visualization picker list readable by screen readers.",
+      "type": "none"
+    }
+  ],
+  "packageName": "@gooddata/sdk-ui-all"
+}

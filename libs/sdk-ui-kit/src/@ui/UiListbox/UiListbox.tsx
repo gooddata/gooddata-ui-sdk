@@ -24,6 +24,25 @@ import {
 
 const DEFAULT_SUPPORTED_VIEWS: UiListboxView[] = ["mobile", "desktop"];
 
+// Workaround: VoiceOver in Safari reads the current option of a newly opened list only when the
+// active option changes after the list has focus, so it is first set a frame after the first focus.
+function useDeferredActiveOption() {
+    const [hasHadFocus, setHasHadFocus] = useState(false);
+    const [isActiveOptionShown, setIsActiveOptionShown] = useState(false);
+
+    useEffect(() => {
+        if (!hasHadFocus) {
+            return undefined;
+        }
+        const frame = requestAnimationFrame(() => setIsActiveOptionShown(true));
+        return () => cancelAnimationFrame(frame);
+    }, [hasHadFocus]);
+
+    const handleListFocus = useCallback(() => setHasHadFocus(true), []);
+
+    return { isActiveOptionShown, handleListFocus };
+}
+
 /**
  * An accessible listbox component that can be navigated by keyboard.
  * Usable in a <Dropdown /> component.
@@ -89,6 +108,7 @@ export function UiListbox<InteractiveItemData, StaticItemData>({
     });
 
     const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
+    const { isActiveOptionShown, handleListFocus } = useDeferredActiveOption();
 
     // Update refs array size when items change. The actual refs are updated during render.
     useEffect(() => {
@@ -106,7 +126,6 @@ export function UiListbox<InteractiveItemData, StaticItemData>({
             : undefined
         : focusedIndex;
     const focusedItem = focusedIndex == null ? undefined : items[focusedIndex];
-    const focusedItemNode = focusedIndex == null ? undefined : itemRefs.current[focusedIndex];
 
     // where the mouse last moved over the list, and the item it reported there
     const lastMouseRef = useRef({ x: NaN, y: NaN });
@@ -137,14 +156,33 @@ export function UiListbox<InteractiveItemData, StaticItemData>({
         }
     }, [isVirtualFocus, shownFocusedIndex, focusedItemId]);
 
-    // Scroll focused item into view (with virtual focus, the effect above scrolls to the outside highlight instead)
+    // Scroll only when the focused option changes or the list mounts: a scroll on any other render could move
+    // the options under a pressed mouse, and the click would then miss the option. The mount scroll moves only
+    // the list, because the popup may not be positioned yet and a native scroll would move the page to it.
+    // With virtual focus, the effect above scrolls instead.
+    const lastScrolledRef = useRef<{ index: number; node: HTMLLIElement } | undefined>(undefined);
     useEffect(() => {
-        if (isVirtualFocus || !focusedItemNode) {
+        if (isVirtualFocus || focusedIndex === undefined) {
+            return;
+        }
+        const list = listRef.current;
+        const node = itemRefs.current[focusedIndex];
+        if (!list || !node) {
             return;
         }
 
-        focusedItemNode.scrollIntoView({ block: "nearest" });
-    }, [isVirtualFocus, focusedItemNode]);
+        const last = lastScrolledRef.current;
+        if (last?.node === node) {
+            return;
+        }
+
+        lastScrolledRef.current = { index: focusedIndex, node };
+        if (last !== undefined && last.index !== focusedIndex) {
+            node.scrollIntoView({ block: "nearest" });
+        } else {
+            scrollIntoView(list, node);
+        }
+    }, [isVirtualFocus, focusedIndex, items]);
 
     const handleSelectItem = useCallback(
         (
@@ -255,8 +293,11 @@ export function UiListbox<InteractiveItemData, StaticItemData>({
                 // with virtual focus, the focus and the keys stay with the outside owner
                 tabIndex={isVirtualFocus ? undefined : 0}
                 onKeyDown={isVirtualFocus ? undefined : handleKeyDown}
+                onFocus={isVirtualFocus ? undefined : handleListFocus}
                 aria-activedescendant={
-                    isVirtualFocus ? undefined : makeItemId(ariaAttributes.id, focusedItem)
+                    isVirtualFocus || !isActiveOptionShown
+                        ? undefined
+                        : makeItemId(ariaAttributes.id, focusedItem)
                 }
                 {...ariaAttributes}
                 role="listbox"

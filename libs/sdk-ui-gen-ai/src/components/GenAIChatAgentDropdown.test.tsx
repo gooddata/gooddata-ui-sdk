@@ -32,8 +32,16 @@ const conversations: IChatConversationLocal[] = [
 ];
 const messages = Object.fromEntries(Object.entries(en_US).map(([id, message]) => [id, message.text]));
 
-function renderDropdown(overrides: Partial<GenAIChatAgentDropdownProps> = {}) {
+function renderDropdown(
+    overrides: Partial<GenAIChatAgentDropdownProps> = {},
+    { isReasoningEnabled = false }: { isReasoningEnabled?: boolean } = {},
+) {
     const store = configureStore({ reducer: { chatWindow: chatWindowSliceReducer } });
+    if (isReasoningEnabled) {
+        store.dispatch(
+            setSettingsAction({ settings: { enableGenAiReasoningEffort: true } as IUserWorkspaceSettings }),
+        );
+    }
     const onSelectAgent = vi.fn();
     const props = { agents, onSelectAgent, ...overrides };
     function Wrapper({ children }: PropsWithChildren) {
@@ -165,27 +173,36 @@ describe("GenAIChatAgentDropdown selection", () => {
     });
 });
 
+describe("GenAIChatAgentDropdown trigger name", () => {
+    function visibleText(): string {
+        const label = screen.getByTestId("agent_dropdown_button-label").textContent ?? "";
+        const badge = screen.queryByTestId("agent_dropdown_button-badge")?.textContent;
+        return badge ? `${label} ${badge}` : label;
+    }
+
+    it("starts with the agent the button shows", () => {
+        renderDropdown({ selectedAgentId: "sales" });
+
+        expect(visibleText()).toBe("Sales");
+        expect(screen.getByTestId("agent_dropdown_button")).toHaveAccessibleName("Sales, choose agent");
+    });
+
+    it("starts with the agent and the reasoning effort the button shows", () => {
+        renderDropdown({ selectedAgentId: "sales", selectedEffort: "MEDIUM" }, { isReasoningEnabled: true });
+
+        expect(visibleText()).toBe("Sales Thinking");
+        expect(screen.getByTestId("agent_dropdown_button")).toHaveAccessibleName(
+            "Sales Thinking, choose agent and reasoning effort",
+        );
+    });
+});
+
 describe("GenAIChatAgentDropdown reasoning menu item", () => {
     async function renderWithReasoning() {
-        const store = configureStore({ reducer: { chatWindow: chatWindowSliceReducer } });
-        store.dispatch(
-            setSettingsAction({ settings: { enableGenAiReasoningEffort: true } as IUserWorkspaceSettings }),
-        );
         const onSelectEffort = vi.fn();
-        render(
-            <Provider store={store}>
-                <IntlProvider locale="en" messages={messages}>
-                    <CustomizationProvider>
-                        <GenAIChatAgentDropdown
-                            agents={agents}
-                            selectedAgentId="sales"
-                            onSelectAgent={vi.fn()}
-                            selectedEffort="MEDIUM"
-                            onSelectEffort={onSelectEffort}
-                        />
-                    </CustomizationProvider>
-                </IntlProvider>
-            </Provider>,
+        renderDropdown(
+            { selectedAgentId: "sales", selectedEffort: "MEDIUM", onSelectEffort },
+            { isReasoningEnabled: true },
         );
         fireEvent.click(screen.getByTestId("agent_dropdown_button"));
         const menu = await screen.findByRole("menu");

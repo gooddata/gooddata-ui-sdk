@@ -40,6 +40,7 @@ const FIELDS_BY_DESTINATION_TYPE: Record<
     webhook: ALL_FIELDS,
     inPlatform: { ...ALL_FIELDS, subject: false, message: false },
     s3: { recipients: false, subject: false, message: false, evaluationMode: false },
+    sftp: { recipients: false, subject: false, message: false, evaluationMode: false },
 };
 
 type NotificationChannels = INotificationChannelIdentifier[] | INotificationChannelMetadataObject[];

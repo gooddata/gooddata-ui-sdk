@@ -278,7 +278,7 @@ describe("GenAIChatOverlay", () => {
     it("closes only the agent picker on Escape, then closes the panel on the next Escape", async () => {
         const trigger = renderTrigger();
         const { onClose } = renderOverlay({ displayMode: "inline" });
-        const agent = screen.getByRole("button", { name: "Agent: Analyst." });
+        const agent = screen.getByRole("button", { name: "Analyst, choose agent" });
         agent.focus();
         fireEvent.click(agent);
         const menu = await screen.findByRole("menu");

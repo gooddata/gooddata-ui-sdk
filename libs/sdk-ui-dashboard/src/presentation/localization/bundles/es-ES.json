@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Cancelar",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Introduzca la URL y añada marcadores de posición desde el panel derecho.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "¿Cómo crear URL personalizadas?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "El esquema de URL «{scheme}» no está permitido. Esquemas permitidos: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Marcadores de posición no válidos: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Añadir URL personalizada",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Editar URL personalizada",

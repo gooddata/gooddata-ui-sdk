@@ -31,9 +31,12 @@ afterEach(() => {
     cleanup();
 });
 
+const happyDomCss = globalThis.CSS;
+
 // happy-dom exposes window.CSS as a getter-only accessor, so a plain assignment throws
 Object.defineProperty(globalThis, "CSS", {
     value: {
+        escape: (value: string) => happyDomCss.escape(value),
         supports: (_property: string, _value: string) => false,
     },
     configurable: true,
