@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Cancelar",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Insira a URL e adicione espaços reservados do painel à direita.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Como criar URLs personalizadas?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "O esquema de URL \"{scheme}\" não é permitido. Esquemas permitidos: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Espaços reservados inválidos: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Adicionar URL personalizada",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Editar URL personalizada",

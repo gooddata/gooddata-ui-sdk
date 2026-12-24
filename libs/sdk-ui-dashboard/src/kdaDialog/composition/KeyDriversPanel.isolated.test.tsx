@@ -1,6 +1,6 @@
 // (C) 2026 GoodData Corporation
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { RawIntlProvider } from "react-intl";
 import { describe, expect, it, vi } from "vitest";
 
@@ -45,6 +45,11 @@ function renderPanel() {
     );
 }
 
+async function focusListbox(listbox: HTMLElement) {
+    act(() => listbox.focus());
+    await act(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+}
+
 function getActiveOption(listbox: HTMLElement) {
     const id = listbox.getAttribute("aria-activedescendant");
     return id ? document.getElementById(id) : null;
@@ -68,10 +73,11 @@ describe("KeyDriversPanel", () => {
         expect(listbox).toHaveAccessibleName("Key drivers");
     });
 
-    it("lets the keyboard reach disabled trends without selecting them", () => {
+    it("lets the keyboard reach disabled trends without selecting them", async () => {
         renderPanel();
 
         const listbox = screen.getByRole("listbox", { hidden: true });
+        await focusListbox(listbox);
         expect(getActiveOption(listbox)).toHaveTextContent("All");
 
         fireEvent.keyDown(listbox, { code: "ArrowDown" });

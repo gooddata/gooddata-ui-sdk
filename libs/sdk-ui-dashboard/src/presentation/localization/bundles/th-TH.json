@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "ยกเลิก",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "ป้อน URL และเพิ่มตัวยึดตำแหน่งจากแผงด้านขวา",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "จะสร้าง URL ที่กำหนดเองได้อย่างไร?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "ไม่อนุญาตให้ใช้รูปแบบ URL \"{scheme}\" รูปแบบที่อนุญาต: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "ตัวยึดตำแหน่งไม่ถูกต้อง: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "เพิ่ม URL ที่กำหนดเอง",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "แก้ไข URL ที่กำหนดเอง",

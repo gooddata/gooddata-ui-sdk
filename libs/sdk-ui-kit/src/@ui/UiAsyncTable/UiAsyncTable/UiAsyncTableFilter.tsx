@@ -108,6 +108,9 @@ export function UiAsyncTableFilter(props: IUiAsyncTableFilterProps) {
                                 isExpanded: isOpen,
                                 popupId: dropdownId,
                                 popupType: "dialog",
+                                deleteAriaLabel: onChipReset
+                                    ? intl.formatMessage(messages["filterResetAriaLabel"], { label })
+                                    : undefined,
                             }}
                         />
                     )

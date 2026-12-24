@@ -49,6 +49,10 @@ describe("feature mapping", () => {
         expect(DefaultFeatureFlags).toHaveProperty("enableDashboardCanvasScroll", false);
     });
 
+    it("keeps the SFTP notification channel disabled by default", () => {
+        expect(DefaultFeatureFlags).toHaveProperty("enableSftpNotificationChannel", false);
+    });
+
     it.each([true, false])("loads the remote dashboard canvas scrolling value %s", (value) => {
         expect(mapFeatures({ enableDashboardCanvasScroll: feature("BOOLEAN", value) })).toEqual({
             enableDashboardCanvasScroll: value,

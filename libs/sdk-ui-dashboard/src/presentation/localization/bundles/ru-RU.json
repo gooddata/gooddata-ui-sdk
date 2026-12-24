@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Отмена",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Введите URL и добавьте заполнители с правой панели.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Как создать пользовательский URL?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Схема URL «{scheme}» не разрешена. Разрешенные схемы: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Недопустимые заполнители: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Добавить польз. URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Редак. польз. URL",

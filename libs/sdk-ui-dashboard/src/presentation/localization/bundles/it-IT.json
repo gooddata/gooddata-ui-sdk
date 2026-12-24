@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Annulla",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Inserire l'URL e aggiungere segnaposto dal pannello di destra.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Come creare URL personalizzati?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Schema URL «{scheme}» non consentito. Schemi consentiti: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Segnaposto non validi: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Aggiungi URL personalizzato",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Modifica URL personalizzato",

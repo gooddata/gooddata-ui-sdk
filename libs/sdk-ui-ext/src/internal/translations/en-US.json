@@ -2571,6 +2571,10 @@
         "text": "Descending",
         "crowdinContext": "Accessible label for the sort direction button when sorting descending."
     },
+    "insightPicker.list.ariaLabel": {
+        "text": "Visualizations",
+        "crowdinContext": "Accessible name of the list of visualizations to pick from, read by screen readers."
+    },
     "insightPicker.menu.actions": {
         "text": "Actions",
         "crowdinContext": "Accessible label for the per-row three-dots actions menu button."
@@ -2582,6 +2586,10 @@
     "insightPicker.suggestions": {
         "text": "Similar",
         "crowdinContext": "Header of the group of AI-suggested visualizations listed below the visualizations that match the search."
+    },
+    "insightPicker.suggestion": {
+        "text": "Suggestion",
+        "crowdinContext": "Read by screen readers after the name of each AI-suggested visualization in the list, so it can be told apart from the visualizations that match the search. Not shown on screen."
     },
     "objectShare.confirm.restrict.title": {
         "text": "Restrict access?",

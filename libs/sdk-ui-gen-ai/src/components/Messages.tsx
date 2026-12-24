@@ -29,6 +29,7 @@ import { ItemsGroup } from "./messages/ItemsGroup.js";
 import { useMessageScroller } from "./messages/MessageScroller.js";
 import { SystemItemComponent } from "./messages/SystemItem.js";
 import { ToolItemComponent } from "./messages/ToolItem.js";
+import { useConversationAnnouncement } from "./messages/useConversationAnnouncement.js";
 import { groupMessages } from "./utils/groupUtility.js";
 
 type MessagesComponentProps = {
@@ -51,7 +52,8 @@ export function Messages({ initializing }: MessagesComponentProps) {
 
     const isLoading = loading === "loading" || loading === "clearing" || initializing || !loaded;
     const isEmpty = !conversationMessages.length && !isLoading;
-    const logKey = useLogKey(conversationMessages, isLoading);
+    const logKey = useLogKey(conversationMessages, isLoading, conversation?.localId);
+    const announcement = useConversationAnnouncement(conversationMessages, logKey);
 
     return (
         <div
@@ -69,6 +71,10 @@ export function Messages({ initializing }: MessagesComponentProps) {
                 );
             }}
         >
+            {/* Outside the keyed log: a remounted live region announces nothing. */}
+            <span className="gd-gen-ai-chat__visually__hidden" aria-live="polite" aria-atomic="true">
+                {announcement}
+            </span>
             <div
                 key={logKey}
                 className="gd-gen-ai-chat__messages__scroll"
@@ -97,19 +103,28 @@ export function Messages({ initializing }: MessagesComponentProps) {
  * New messages and streaming updates keep the existing messages in place, so the log stays and
  * announces just them. When the messages are loaded or replaced instead (thread load, re-sync on
  * chat open, conversation switch), the log is re-created together with them, so the history that was
- * already in the conversation is not read out as new.
+ * already in the conversation is not read out as new. Opening a conversation after an empty one only
+ * extends the empty message list, so a switch is detected by the local id: the backend id changes when
+ * a new conversation's first message creates it.
  */
-function useLogKey(messages: ReturnType<typeof conversationMessagesSelector>, isLoading: boolean): number {
+function useLogKey(
+    messages: ReturnType<typeof conversationMessagesSelector>,
+    isLoading: boolean,
+    conversationLocalId: string | undefined,
+): number {
     const ids = messages.map((message) => message.localId);
-    const [log, setLog] = useState({ key: 0, ids, isLoading });
+    const [log, setLog] = useState({ key: 0, ids, isLoading, conversationLocalId });
 
-    const keepsMessages = log.isLoading === isLoading && log.ids.every((id, i) => id === ids[i]);
+    const keepsMessages =
+        log.conversationLocalId === conversationLocalId &&
+        log.isLoading === isLoading &&
+        log.ids.every((id, i) => id === ids[i]);
     if (keepsMessages && log.ids.length === ids.length) {
         return log.key;
     }
 
     const key = keepsMessages ? log.key : log.key + 1;
-    setLog({ key, ids, isLoading });
+    setLog({ key, ids, isLoading, conversationLocalId });
     return key;
 }
 

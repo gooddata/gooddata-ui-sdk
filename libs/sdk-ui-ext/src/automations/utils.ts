@@ -84,14 +84,15 @@ export const isAutomationRestricted = (automation: IAutomationMetadataObject): b
 
 /**
  * Whether a destination of each type delivers anything to the automation's recipients. An Amazon S3
- * destination writes to a bucket and sends its recipients nothing. The backend runs an S3 export for its
- * creator even when no recipient is left, so unsubscribing would not stop the export.
+ * or SFTP destination writes to a bucket or a server and sends its recipients nothing. The backend runs
+ * such an export for its creator even when no recipient is left, so unsubscribing would not stop it.
  */
 const DELIVERS_TO_RECIPIENTS: Record<NotificationChannelDestinationType, boolean> = {
     smtp: true,
     webhook: true,
     inPlatform: true,
     s3: false,
+    sftp: false,
 };
 
 /**

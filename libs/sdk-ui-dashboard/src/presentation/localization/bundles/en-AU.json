@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Cancel",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Enter URL and add placeholders from the right panel.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "How to create custom URLs?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "The URL scheme \"{scheme}\" is not allowed. Allowed schemes: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Invalid placeholders: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Add custom URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Edit custom URL",

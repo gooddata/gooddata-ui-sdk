@@ -10,7 +10,9 @@ export function InsightPickerSuggestionsHeader() {
     const intl = useIntl();
 
     return (
-        <div className="gd-ui-ext-insight-picker-suggestions-header">
+        // Inside the first suggestion's option this label would start its name; each suggestion is
+        // marked on its own.
+        <div className="gd-ui-ext-insight-picker-suggestions-header" aria-hidden="true">
             <UiIcon type="genai" size={12} color="complementary-6" />
             <span>{intl.formatMessage(messages.suggestions)}</span>
         </div>

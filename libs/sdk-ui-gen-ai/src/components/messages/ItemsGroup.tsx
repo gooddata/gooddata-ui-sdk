@@ -8,8 +8,12 @@ import { type IntlShape, defineMessages, useIntl } from "react-intl";
 import { UiButton } from "@gooddata/sdk-ui-kit";
 
 import { AIThinkingLoader, AIThinkingSummary } from "../utils/animation.js";
-import { type IChatMessagesGroup, getReasoningDurationMs } from "../utils/groupUtility.js";
-import { extractHeading } from "../utils/markdownUtils.js";
+import {
+    type IChatMessagesGroup,
+    getReasoningDurationMs,
+    getReasoningHeadings,
+    isReasoningCompleted,
+} from "../utils/groupUtility.js";
 
 import { StoppedStatus } from "./StoppedStatus.js";
 
@@ -77,11 +81,6 @@ function ReasoningItemsGroup({ classNames, group, previousGroup, children }: IRe
                     "gd-gen-ai-chat__messages__conversation-group--header--completed": isCompleted,
                 })}
             >
-                {isCompleted ? null : (
-                    <span className="gd-gen-ai-chat__visually__hidden" aria-live="polite" aria-atomic="true">
-                        {headings[headings.length - 1]}
-                    </span>
-                )}
                 {isCompleted ? (
                     <UiButton
                         label={intl.formatMessage({ id: "gd.gen-ai.routing.thinking-process" })}
@@ -126,9 +125,7 @@ function useReasoningGroup(previousGroup: IChatMessagesGroup | undefined, group:
     const intl = useIntl();
     const [isExpanded, setIsExpanded] = useState(false);
 
-    const isCompleted = useMemo(() => {
-        return group.messages.every((m) => m.complete || m.cancelled);
-    }, [group.messages]);
+    const isCompleted = useMemo(() => isReasoningCompleted(group), [group]);
 
     const isEmpty = useMemo(() => {
         return (
@@ -145,26 +142,10 @@ function useReasoningGroup(previousGroup: IChatMessagesGroup | undefined, group:
         );
     }, [group.messages]);
 
-    const headings = useMemo(() => {
-        const headings: string[] = [intl.formatMessage({ id: "gd.gen-ai.state.thinking" })];
-        group.messages.forEach((m) => {
-            switch (m.content.type) {
-                case "reasoning": {
-                    const last = m.content.summary ? extractHeading(m.content.summary) : undefined;
-                    if (last && headings[headings.length - 1] !== last) {
-                        headings.push(last);
-                    }
-                    break;
-                }
-                case "toolCall":
-                case "toolResult":
-                case "skillsActivated":
-                default:
-                    break;
-            }
-        });
-        return headings;
-    }, [group.messages, intl]);
+    const headings = useMemo(
+        () => getReasoningHeadings(group, intl.formatMessage({ id: "gd.gen-ai.state.thinking" })),
+        [group, intl],
+    );
 
     const duration = useMemo(() => {
         const durationMs = getReasoningDurationMs(previousGroup, group);

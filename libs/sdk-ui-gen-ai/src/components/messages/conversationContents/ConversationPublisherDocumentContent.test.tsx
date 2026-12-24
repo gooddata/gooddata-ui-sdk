@@ -188,7 +188,7 @@ function renderCard({
     return { view, linkHandler };
 }
 
-const openButton = () => screen.getByRole("button", { name: "Open" });
+const openButton = () => screen.getByRole("button", { name: "Open draft: Northwind H1" });
 
 const expectDisabled = (linkHandler: ReturnType<typeof renderCard>["linkHandler"]) => {
     expect(openButton()).toHaveAttribute("aria-disabled", "true");
@@ -211,6 +211,12 @@ describe("ConversationPublisherDocumentContent", () => {
 
         expect(openButton()).toBeTruthy();
         expect(screen.queryByRole("button", { name: "Apply" })).toBeNull();
+    });
+
+    it("names its Open button after the visible label and the document", () => {
+        renderCard({});
+
+        expect(openButton()).toHaveTextContent(/^Open$/);
     });
 
     it("names the document, its period and how many visible pages its sections hold", () => {

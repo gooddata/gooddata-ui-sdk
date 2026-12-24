@@ -10,6 +10,7 @@ import { idRef } from "@gooddata/sdk-model";
 import {
     IN_PLATFORM_CHANNEL,
     S3_CHANNEL,
+    SFTP_CHANNEL,
     SMTP_CHANNEL,
     WEBHOOK_CHANNEL,
     backendWithNotificationChannels,
@@ -64,6 +65,29 @@ describe("loadNotificationChannels", () => {
             expect(channels.map((channel) => channel.id)).toEqual(
                 ORGANIZATION_CHANNELS.map((channel) => channel.id),
             );
+        },
+    );
+
+    it.each([
+        ["full channels", false],
+        ["identifiers", true],
+    ])(
+        "also asks for SFTP channels while SFTP is on, last after S3 (%s)",
+        async (_, enableNotificationChannelIdentifiers) => {
+            const { backend, requestedTypes } = backendWithNotificationChannels([
+                ...ORGANIZATION_CHANNELS,
+                SFTP_CHANNEL,
+            ]);
+
+            const channels = await loadNotificationChannels(ctxFor(backend), {
+                enableNotificationChannelIdentifiers,
+                enableS3NotificationChannel: true,
+                enableSftpNotificationChannel: true,
+            });
+
+            // The e2e recordings match this filter as an exact string, so the order is part of the test.
+            expect(requestedTypes).toEqual([["smtp", "webhook", "inPlatform", "s3", "sftp"]]);
+            expect(channels.map((channel) => channel.id)).toContain(SFTP_CHANNEL.id);
         },
     );
 });

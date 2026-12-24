@@ -113,6 +113,65 @@ describe("UiPagedVirtualList", () => {
         });
     });
 
+    it("keeps the rows of a loading page out of a listbox, counting only the options", () => {
+        const { container } = render(
+            <UiPagedVirtualList<string>
+                maxHeight={200}
+                items={items}
+                itemHeight={20}
+                itemsGap={0}
+                itemPadding={0}
+                skeletonItemsCount={2}
+                hasNextPage
+                representAs="listbox"
+                listboxProps={{ "aria-label": "Items" }}
+            >
+                {(item) => <span>{item}</span>}
+            </UiPagedVirtualList>,
+        );
+
+        const options = within(screen.getByRole("listbox", { name: "Items" })).getAllByRole("option");
+        expect(options.map((option) => option.textContent)).toEqual(items);
+        options.forEach((option, index) => {
+            expect(option).toHaveAttribute("aria-posinset", String(index + 1));
+            expect(option).toHaveAttribute("aria-setsize", "-1");
+        });
+        const rows = container.querySelectorAll(".gd-ui-kit-paged-virtual-list__item");
+        const placeholders = Array.from(rows).slice(items.length);
+        expect(placeholders).toHaveLength(2);
+        placeholders.forEach((placeholder) => {
+            expect(placeholder).toHaveAttribute("aria-hidden", "true");
+            expect(placeholder).not.toHaveAttribute("role");
+            expect(placeholder).not.toHaveAttribute("aria-posinset");
+        });
+    });
+
+    it("keeps a listbox's first-load rows out of the tree", () => {
+        const { container } = render(
+            <UiPagedVirtualList<string>
+                maxHeight={200}
+                items={[]}
+                itemHeight={20}
+                itemsGap={0}
+                itemPadding={0}
+                skeletonItemsCount={2}
+                isLoading
+                representAs="listbox"
+                listboxProps={{ "aria-label": "Items" }}
+            >
+                {(item) => <span>{item}</span>}
+            </UiPagedVirtualList>,
+        );
+
+        expect(within(screen.getByRole("listbox", { name: "Items" })).queryAllByRole("option")).toEqual([]);
+        const rows = Array.from(container.querySelectorAll(".gd-ui-kit-paged-virtual-list__item"));
+        expect(rows.length).toBeGreaterThan(0);
+        rows.forEach((row) => {
+            expect(row).toHaveAttribute("aria-hidden", "true");
+            expect(row).not.toHaveAttribute("role");
+        });
+    });
+
     it("reports an unknown set size while more pages can be loaded", () => {
         render(
             <UiPagedVirtualList

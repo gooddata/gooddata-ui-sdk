@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "취소",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "URL을 입력하고 오른쪽 패널에서 자리 표시자를 추가하세요.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "사용자 정의 URL을 생성하는 방법",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "URL 스킴 \"{scheme}\" 사용은 허용되지 않습니다. 허용되는 스킴: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "잘못된 자리 표시자: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "사용자 정의 URL 추가",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "사용자 정의 URL 편집",

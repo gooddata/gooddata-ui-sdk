@@ -159,6 +159,24 @@ describe("DropdownList", () => {
         expect(screen.getAllByRole("option")).toHaveLength(2);
     });
 
+    it("offers only the loaded items as options while a listbox's next page loads", () => {
+        renderList({
+            accessibilityConfig: { role: "listbox", ariaLabel: "Fruits" },
+            hasNextPage: true,
+            skeletonItemsCount: 2,
+        });
+
+        const options = screen.getAllByRole("option");
+        expect(options.map((option) => option.textContent)).toEqual(["A", "B"]);
+        options.forEach((option, index) => {
+            expect(option).toHaveAttribute("aria-posinset", String(index + 1));
+            expect(option).toHaveAttribute("aria-setsize", "-1");
+        });
+        const rows = screen.getByRole("listbox").querySelectorAll(".gd-ui-kit-paged-virtual-list__item");
+        expect(rows).toHaveLength(4);
+        expect(Array.from(rows).filter((row) => row.getAttribute("aria-hidden") === "true")).toHaveLength(2);
+    });
+
     it("moves the focused row with the arrows in a list without a role", () => {
         const onKeyDownSelect = vi.fn();
         renderList({ onKeyDownSelect });

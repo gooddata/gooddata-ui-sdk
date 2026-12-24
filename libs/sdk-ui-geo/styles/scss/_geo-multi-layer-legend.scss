@@ -392,6 +392,8 @@ $legend-chevron-color: var(--gd-palette-complementary-6);
 
         // Clickable item styles
         &--clickable {
+            // WCAG 2.2, 2.5.8 Target Size (Minimum): stacked items have no gap, so each must be 24px high.
+            min-height: 24px;
             cursor: pointer;
             border-radius: 2px;
             padding: 0 2px;

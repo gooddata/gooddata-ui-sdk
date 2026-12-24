@@ -5563,7 +5563,7 @@ export interface INotificationChannelIdentifier {
 }
 
 // @beta (undocumented)
-export type INotificationChannelMetadataObject = IWebhookNotificationChannelMetadataObject | ISmtpNotificationChannelMetadataObject | IInPlatformNotificationChannelMetadataObject | IS3NotificationChannelMetadataObject;
+export type INotificationChannelMetadataObject = IWebhookNotificationChannelMetadataObject | ISmtpNotificationChannelMetadataObject | IInPlatformNotificationChannelMetadataObject | IS3NotificationChannelMetadataObject | ISftpNotificationChannelMetadataObject;
 
 // @beta
 export interface INotificationChannelMetadataObjectBase {
@@ -5576,7 +5576,7 @@ export interface INotificationChannelMetadataObjectBase {
 }
 
 // @beta (undocumented)
-export type INotificationChannelMetadataObjectDefinition = IWebhookNotificationChannelMetadataObjectDefinition | ISmtpNotificationChannelMetadataObjectDefinition | IInPlatformNotificationChannelMetadataObjectDefinition | IS3NotificationChannelMetadataObjectDefinition;
+export type INotificationChannelMetadataObjectDefinition = IWebhookNotificationChannelMetadataObjectDefinition | ISmtpNotificationChannelMetadataObjectDefinition | IInPlatformNotificationChannelMetadataObjectDefinition | IS3NotificationChannelMetadataObjectDefinition | ISftpNotificationChannelMetadataObjectDefinition;
 
 // @beta
 export interface INotificationChannelTestCause {
@@ -7734,6 +7734,19 @@ export interface ISftpHostKey {
 }
 
 // @beta
+export interface ISftpNotificationChannelMetadataObject extends INotificationChannelMetadataObjectBase, IMdObject {
+    destinationConfig?: ISftpDestinationConfiguration;
+    // (undocumented)
+    destinationType: "sftp";
+    sendInPlatformNotifications: boolean;
+    // (undocumented)
+    type: "notificationChannel";
+}
+
+// @beta
+export type ISftpNotificationChannelMetadataObjectDefinition = ToMdObjectDefinition<ISftpNotificationChannelMetadataObject>;
+
+// @beta
 export interface ISftpPasswordAuth {
     hasPassword?: boolean;
     password?: string;
@@ -9879,7 +9892,7 @@ export type NotificationChannelAllowedRecipients = "creator" | "internal" | "ext
 export type NotificationChannelDashboardLinkVisibility = "hidden" | "visible" | "internalOnly";
 
 // @beta
-export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3";
+export type NotificationChannelDestinationType = "webhook" | "smtp" | "inPlatform" | "s3" | "sftp";
 
 // @public
 export type NotificationType = "alertNotification" | "scheduleNotification" | "testNotification";
@@ -10346,7 +10359,7 @@ export function toDatePeriodRange(from: DatePeriodLiteral | undefined, to: DateP
 export type ToMdObjectDefinition<T extends IMdObject> = Omit<T, "id">;
 
 // @beta
-export type ToNotificationChannelMetadataObject<T extends INotificationChannelMetadataObjectDefinition> = T extends IWebhookNotificationChannelMetadataObjectDefinition ? IWebhookNotificationChannelMetadataObject : T extends ISmtpNotificationChannelMetadataObjectDefinition ? ISmtpNotificationChannelMetadataObject : T extends IInPlatformNotificationChannelMetadataObjectDefinition ? IInPlatformNotificationChannelMetadataObject : T extends IS3NotificationChannelMetadataObjectDefinition ? IS3NotificationChannelMetadataObject : never;
+export type ToNotificationChannelMetadataObject<T extends INotificationChannelMetadataObjectDefinition> = T extends IWebhookNotificationChannelMetadataObjectDefinition ? IWebhookNotificationChannelMetadataObject : T extends ISmtpNotificationChannelMetadataObjectDefinition ? ISmtpNotificationChannelMetadataObject : T extends IInPlatformNotificationChannelMetadataObjectDefinition ? IInPlatformNotificationChannelMetadataObject : T extends IS3NotificationChannelMetadataObjectDefinition ? IS3NotificationChannelMetadataObject : T extends ISftpNotificationChannelMetadataObjectDefinition ? ISftpNotificationChannelMetadataObject : never;
 
 // @alpha
 export function toPluggableApplicationWorkspacePermissions(permissions: IWorkspacePermissions): IPluggableApplicationWorkspacePermissions;

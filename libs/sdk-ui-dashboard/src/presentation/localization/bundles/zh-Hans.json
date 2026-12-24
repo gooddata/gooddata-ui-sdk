@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "取消",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "输入 URL 并从右侧面板添加占位符。",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "如何创建自定义 URL？",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "不允许使用 URL 方案“{scheme}”。允许的方案：{allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "无效占位符：{invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "添加自定义 URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "编辑自定义 URL",

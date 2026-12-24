@@ -44,9 +44,9 @@ function createItem(
 function getSkeletonItems() {
     const listbox = screen.getByRole("listbox", { name: "Available context items" });
 
-    return within(listbox)
-        .getAllByRole("option")
-        .filter((option) => option.querySelector(".gd-ui-kit-skeleton"));
+    return Array.from(listbox.querySelectorAll(".gd-ui-kit-paged-virtual-list__item")).filter((row) =>
+        row.querySelector(".gd-ui-kit-skeleton"),
+    );
 }
 
 function renderBody(
@@ -175,7 +175,13 @@ describe("GenAiChatContextChooserBody", () => {
         renderBody([], vi.fn(), { isLoading: true });
 
         expect(screen.queryByRole("searchbox")).not.toBeInTheDocument();
-        expect(getSkeletonItems()).toHaveLength(LOADING_SKELETON_ITEMS_COUNT);
+        const skeletonItems = getSkeletonItems();
+        expect(skeletonItems).toHaveLength(LOADING_SKELETON_ITEMS_COUNT);
+        skeletonItems.forEach((row) => {
+            expect(row).toHaveAttribute("aria-hidden", "true");
+            expect(row).not.toHaveAttribute("role");
+        });
+        expect(screen.queryAllByRole("option")).toHaveLength(0);
     });
 
     it("hands the typed title over once the typing pauses", () => {

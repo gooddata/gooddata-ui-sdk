@@ -84,6 +84,7 @@ export function InsightPickerCore({
     const workspace = useWorkspaceStrict(workspaceProp);
 
     const hasMenu = !!(menuActions?.length || renderMenu);
+    const isInsightSelected = (entry: IInsightPickerItem) => entry.identifier === selectedInsightId;
 
     // The list is paged, so only the server can answer a search over every visualization. The
     // debounce keeps one query per pause in typing rather than one per keystroke.
@@ -232,6 +233,7 @@ export function InsightPickerCore({
     // The group label rides on the first suggestion rather than on a row of its own, which would
     // take a keyboard stop the user cannot act on.
     const suggestionsHeaderIndex = appendedRelatedItems.length > 0 ? searchEntries.length : -1;
+    const suggestionLabel = intl.formatMessage(messages.suggestion);
 
     const shouldLoadNextPage = useCallback(
         (lastItemIndex: number, itemsCount: number) => lastItemIndex >= itemsCount - 5,
@@ -300,6 +302,14 @@ export function InsightPickerCore({
                           : undefined
                 }
                 showSearch={false}
+                // A listbox option cannot hold the row menu's button, so rows with a menu stay a plain list.
+                accessibilityConfig={
+                    hasMenu
+                        ? undefined
+                        : { role: "listbox", ariaLabel: intl.formatMessage(messages.listAriaLabel) }
+                }
+                getItemKey={(entry) => entry.identifier}
+                getIsItemSelected={isInsightSelected}
                 searchString={searchState.query}
                 closeDropdown={onClose}
                 onKeyDownConfirm={(entry) => {
@@ -335,7 +345,7 @@ export function InsightPickerCore({
                         (enabledVisualizationClassesUrls.includes(entry.visualizationUrl) &&
                             entry.visualizationUrl?.split(":")[1]) ||
                         "unknown";
-                    const isSelected = entry.identifier === selectedInsightId;
+                    const isSelected = isInsightSelected(entry);
 
                     const row = renderItemProp ? (
                         renderItemProp({
@@ -360,13 +370,23 @@ export function InsightPickerCore({
                         />
                     );
 
+                    if (suggestionsHeaderIndex === -1 || rowIndex < suggestionsHeaderIndex) {
+                        return row;
+                    }
+                    // After the row, so the option's name starts with the title it shows.
+                    const suggestedRow = (
+                        <>
+                            {row}
+                            <span className="sr-only">{suggestionLabel}</span>
+                        </>
+                    );
                     return rowIndex === suggestionsHeaderIndex ? (
                         <div className="gd-ui-ext-insight-picker-suggestions-group">
                             <InsightPickerSuggestionsHeader />
-                            {row}
+                            {suggestedRow}
                         </div>
                     ) : (
-                        row
+                        suggestedRow
                     );
                 }}
                 renderNoData={({ hasNoMatchingData }) => (

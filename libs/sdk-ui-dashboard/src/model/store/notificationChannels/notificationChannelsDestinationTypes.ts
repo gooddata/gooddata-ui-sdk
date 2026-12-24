@@ -28,6 +28,7 @@ const DESTINATION_TYPE_FLAGS: Record<NotificationChannelDestinationType, keyof I
     webhook: undefined,
     inPlatform: undefined,
     s3: "enableS3NotificationChannel",
+    sftp: "enableSftpNotificationChannel",
 };
 
 /**

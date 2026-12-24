@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Peruuta",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Anna URL ja lisää paikkamerkkejä oikeasta paneelista.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Kuinka luoda mukautettuja URL-osoitteita?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "URL-skeemaa \"{scheme}\" ei sallita. Sallitut skeemat: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Virheelliset paikkamerkit: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Lisää mukautettu URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Muokkaa mukautettua URL:ää",

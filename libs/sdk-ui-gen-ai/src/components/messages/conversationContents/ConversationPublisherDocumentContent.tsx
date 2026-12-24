@@ -90,6 +90,9 @@ export function ConversationPublisherDocumentContent({
             : undefined;
     // The card only opens the version: a change to the document in the editor is applied there by the editor.
     const buttonLabel = intl.formatMessage({ id: "gd.gen-ai.publisherDocument.open" });
+    const buttonAriaLabel = summary.title
+        ? intl.formatMessage({ id: "gd.gen-ai.publisherDocument.open.ariaLabel" }, { title: summary.title })
+        : undefined;
 
     const handleOpen = itemUrl
         ? (e: MouseEvent | KeyboardEvent) => {
@@ -156,6 +159,8 @@ export function ConversationPublisherDocumentContent({
                                 variant="secondary"
                                 isDisabled={!handleOpen}
                                 onClick={handleOpen}
+                                dataTestId="open"
+                                accessibilityConfig={{ ariaLabel: buttonAriaLabel }}
                             />
                         }
                         content={blockedMessage ? intl.formatMessage(blockedMessage) : null}

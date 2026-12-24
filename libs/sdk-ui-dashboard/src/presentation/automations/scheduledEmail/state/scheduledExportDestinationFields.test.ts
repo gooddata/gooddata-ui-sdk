@@ -6,7 +6,10 @@ import { type INotificationChannelIdentifier } from "@gooddata/sdk-model";
 
 import { sortNotificationChannelsByTitle } from "../../../../model/store/notificationChannels/notificationChannelTitle.js";
 
-import { getDefaultNotificationChannelId } from "./scheduledExportDestinationFields.js";
+import {
+    getDefaultNotificationChannelId,
+    getScheduledExportDestinationFields,
+} from "./scheduledExportDestinationFields.js";
 
 function channel(
     id: string,
@@ -45,5 +48,21 @@ describe("the destination a new schedule starts on", () => {
 
     it("is nothing when there is no destination at all", () => {
         expect(getDefaultNotificationChannelId([])).toBeUndefined();
+    });
+});
+
+describe("the fields a destination shows", () => {
+    it("hides recipients, subject, message and the evaluation mode for SFTP, as for Amazon S3", () => {
+        const channels = [channel("c1", "Exports", "sftp"), channel("c2", "Bucket", "s3")];
+
+        const sftpFields = getScheduledExportDestinationFields(channels, "c1");
+
+        expect(sftpFields).toEqual({
+            recipients: false,
+            subject: false,
+            message: false,
+            evaluationMode: false,
+        });
+        expect(sftpFields).toEqual(getScheduledExportDestinationFields(channels, "c2"));
     });
 });

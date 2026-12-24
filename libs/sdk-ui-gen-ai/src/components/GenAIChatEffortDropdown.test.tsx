@@ -39,4 +39,12 @@ describe("GenAIChatEffortDropdown", () => {
 
         expect(await screen.findByTestId("effort_dropdown_menu")).toBeInTheDocument();
     });
+
+    it("has a name that starts with the effort the button shows", () => {
+        const trigger = renderFocusedTrigger(false);
+        const visibleText = screen.getByTestId("effort_dropdown_button-label").textContent;
+
+        expect(visibleText).toBe("Quick answer");
+        expect(trigger).toHaveAccessibleName(`${visibleText}, choose reasoning effort`);
+    });
 });

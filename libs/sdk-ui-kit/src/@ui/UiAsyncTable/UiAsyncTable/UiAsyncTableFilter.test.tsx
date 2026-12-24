@@ -38,6 +38,15 @@ describe("UiAsyncTableFilter", () => {
         expect(trigger).not.toHaveClass("gd-ui-kit-button");
     });
 
+    it("names the chip's reset button after the filter", () => {
+        const onChipReset = vi.fn();
+        renderFilter({ onChipReset });
+
+        fireEvent.click(screen.getByRole("button", { name: "Reset Workspace filter" }));
+
+        expect(onChipReset).toHaveBeenCalledTimes(1);
+    });
+
     it("shows the filter as a small secondary button with an arrow when it has button props", () => {
         renderFilter({ buttonProps: {} });
 

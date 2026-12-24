@@ -54,6 +54,9 @@ export const messages = defineMessages({
     sortDirectionDescending: {
         id: "insightPicker.sortDirection.descending",
     },
+    listAriaLabel: {
+        id: "insightPicker.list.ariaLabel",
+    },
     menuActions: {
         id: "insightPicker.menu.actions",
     },
@@ -62,5 +65,8 @@ export const messages = defineMessages({
     },
     suggestions: {
         id: "insightPicker.suggestions",
+    },
+    suggestion: {
+        id: "insightPicker.suggestion",
     },
 });

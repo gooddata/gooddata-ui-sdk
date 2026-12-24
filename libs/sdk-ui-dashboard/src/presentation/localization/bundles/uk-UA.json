@@ -678,6 +678,7 @@
     "configurationPanel.drillIntoUrl.editor.cancelButtonLabel": "Скасувати",
     "configurationPanel.drillIntoUrl.editor.textAreaPlaceholder": "Введіть URL і додайте заповнювачі з правої панелі.",
     "configurationPanel.drillIntoUrl.editor.helpButtonLabel": "Як створювати власні URL?",
+    "configurationPanel.drillIntoUrl.editor.schemeNotAllowed": "Схема URL «{scheme}» недопустима. Дозволені схеми: {allowedSchemes}",
     "configurationPanel.drillIntoUrl.editor.invalidAttributeDisplayForms": "Недійсні заповнювачі: {invalidParameters}",
     "configurationPanel.drillIntoUrl.customUrlAddButtonLabel": "Додати власний URL",
     "configurationPanel.drillIntoUrl.customUrlEditButtonLabel": "Редагувати власний URL",

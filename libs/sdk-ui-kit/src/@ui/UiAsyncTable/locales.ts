@@ -1,4 +1,4 @@
-// (C) 2025 GoodData Corporation
+// (C) 2025-2026 GoodData Corporation
 
 import { type MessageDescriptor, defineMessages } from "react-intl";
 
@@ -9,6 +9,7 @@ export const messages: Record<string, MessageDescriptor> = defineMessages({
     filterOptionAll: { id: "table.filter.optionAll" },
     filterOptionApply: { id: "table.filter.optionApply" },
     filterOptionCancel: { id: "table.filter.optionCancel" },
+    filterResetAriaLabel: { id: "table.filter.resetAriaLabel" },
     chooseAction: { id: "table.bulkActions.chooseAction" },
     selectedCount: { id: "table.bulkActions.selectedCount" },
     selectedCountShort: { id: "table.bulkActions.selectedCountShort" },
