@@ -1,4 +1,4 @@
-// (C) 2007-2026 GoodData Corporation
+// (C) 2007-2025 GoodData Corporation
 @use "sass:color";
 @use "@gooddata/sdk-ui-kit/styles/scss/Button/_variables" as button-variables;
 @use "@gooddata/sdk-ui-kit/styles/scss/Bubble/_variables" as bubble-variables;
@@ -6,8 +6,6 @@
 @use "@gooddata/sdk-ui-kit/styles/scss/mixins";
 
 $legend-right-width: 190px;
-// Minimum target size by WCAG 2.2, 2.5.8. Keep in sync with ITEM_HEIGHT in src/legend/helpers.ts.
-$legend-item-height: 24px;
 $paging-button-small-size: 22px;
 $responsive-legend: "only screen and (max-width: 767px)";
 $dialog-border: bubble-variables.$default-bubble-light-border-base;
@@ -73,7 +71,6 @@ $legend-content-background: var(--gd-chart-backgroundColor, var(--gd-palette-com
     .series-axis-indicator {
         display: flex;
         align-items: center;
-        min-height: $legend-item-height;
         font-family: kit-variables.$gd-font-primary;
         cursor: pointer;
 

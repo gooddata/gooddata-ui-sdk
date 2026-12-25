@@ -48,12 +48,4 @@ describe("PopUpLegend", () => {
         renderComponent({ series });
         expect(screen.getAllByTestId("legend-item")).toHaveLength(3);
     });
-
-    it.each([
-        [1, "34px"],
-        [2, "58px"],
-    ])("should reserve space for %i whole row(s) of 24px high items", (maxRows, maxHeight) => {
-        renderComponent({ maxRows });
-        expect(screen.getByTestId("pop-up-legend").firstElementChild).toHaveStyle({ maxHeight });
-    });
 });

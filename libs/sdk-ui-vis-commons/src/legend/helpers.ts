@@ -26,8 +26,7 @@ export const RESPONSIVE_ITEM_MIN_WIDTH = 200;
 export const RESPONSIVE_VISIBLE_ROWS = 2;
 export const FLUID_PAGING_WIDTH = 30;
 export const LEGEND_PADDING = 12;
-// Minimum target size by WCAG 2.2, 2.5.8. Keep in sync with $legend-item-height in legend.scss.
-export const ITEM_HEIGHT = 24;
+export const ITEM_HEIGHT = 20;
 export const SKIPPED_LABEL_TEXT = "...";
 export const UTF_NON_BREAKING_SPACE = "\u00A0";
 export const STATIC_PAGING_HEIGHT = 44;

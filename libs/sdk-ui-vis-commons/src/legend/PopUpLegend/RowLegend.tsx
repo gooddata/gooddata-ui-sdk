@@ -8,12 +8,12 @@ import { useIntl } from "react-intl";
 import { Button, IconLegendMenu } from "@gooddata/sdk-ui-kit";
 
 import { type ChartFillType } from "../../coloring/types.js";
-import { ITEM_HEIGHT } from "../helpers.js";
 import { LegendLabelItem } from "../LegendLabelItem.js";
 import { LegendList } from "../LegendList.js";
 import { LegendSeries } from "../LegendSeries.js";
 import { type ISeriesItem, type ItemBorderRadiusPredicate } from "../types.js";
 
+const LEGEND_ROW_HEIGHT = 20;
 const LEGEND_TOP_BOTTOM_PADDING = 10;
 
 const useCheckOverflow = (): [boolean, number, (element: HTMLDivElement | null) => void] => {
@@ -21,7 +21,7 @@ const useCheckOverflow = (): [boolean, number, (element: HTMLDivElement | null) 
     const [numOfUsedRow, setNumOfUsedRow] = useState(1);
 
     const getNumberOfRows = (clientHeight: number) => {
-        return Math.ceil((clientHeight - LEGEND_TOP_BOTTOM_PADDING) / ITEM_HEIGHT);
+        return Math.ceil((clientHeight - LEGEND_TOP_BOTTOM_PADDING) / LEGEND_ROW_HEIGHT);
     };
 
     const checkOverFlow = (element: HTMLDivElement | null) => {
@@ -118,7 +118,7 @@ export function RowLegend({
 }: IRowLegendProps) {
     const [isOverflow, numOfUsedRow, checkOverFlow] = useCheckOverflow();
 
-    const LEGEND_HEIGHT = maxRowsCount * ITEM_HEIGHT + LEGEND_TOP_BOTTOM_PADDING;
+    const LEGEND_HEIGHT = maxRowsCount * LEGEND_ROW_HEIGHT + LEGEND_TOP_BOTTOM_PADDING;
 
     const itemsAlign = numOfUsedRow === 1 ? "flex-end" : "flex-start";
 
