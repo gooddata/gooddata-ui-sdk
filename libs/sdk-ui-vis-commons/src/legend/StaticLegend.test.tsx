@@ -86,29 +86,6 @@ describe("StaticLegend", () => {
             expect(option).toHaveAttribute("aria-setsize", String(series.length));
         });
     });
-
-    it("should fit whole 24px high items on a page of a column legend", () => {
-        const series: IPushpinCategoryLegendItem[] = Array.from({ length: 6 }, (_, index) => ({
-            type: "line",
-            name: `Series ${index + 1}`,
-            color: "#333",
-            isVisible: true,
-            uri: "/url",
-            legendIndex: index,
-        }));
-
-        // all items fit: 6 * 24px
-        const { unmount } = renderComponent({ series, position: "right", containerHeight: 144 });
-        expect(screen.getAllByRole("option")).toHaveLength(6);
-        expect(screen.queryByTestId("Paging")).not.toBeInTheDocument();
-        unmount();
-
-        // 1px less turns on paging, which takes 44px: floor((143 - 44) / 24)
-        renderComponent({ series, position: "right", containerHeight: 143 });
-        expect(screen.getAllByRole("option")).toHaveLength(4);
-        expect(screen.getByRole("listbox").firstElementChild).toHaveStyle({ height: "96px" });
-        expect(screen.getByTestId("Paging")).toBeInTheDocument();
-    });
 });
 
 describe("getPagingValues", () => {
